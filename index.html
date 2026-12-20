@@ -221,7 +221,8 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
 .plan{font-size:12.5px;color:var(--muted);margin-top:4px}
 .plan s{opacity:.8}
 .plates{display:flex;align-items:center;gap:4px;margin-top:12px;flex-wrap:wrap}
-.plates .rod{width:64px;height:16px;border-radius:5px;background:#a3a9b3;margin-right:4px;color:#fff;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.plates .rod{border:0;cursor:pointer;font-family:inherit;padding:0 4px;min-width:64px;width:auto;height:16px;border-radius:5px;background:#a3a9b3;margin-right:4px;color:#fff;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.plates button.rod{height:26px;padding:0 10px;border-radius:9px;background:var(--blue-soft);color:var(--blue);font-size:12.5px;font-weight:800}
 .plates .p{color:#fff;border-radius:6px;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;width:28px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
 .p25{background:#d93030}.p20{background:#1f5fd6}.p15{background:#f2c230;color:#3a2e00!important}.p10{background:#2e9e4f}.p5{background:#fff;color:#222!important;box-shadow:inset 0 0 0 2px #c9ced6!important}.p2_5{background:#222}.p1_25{background:#b8bec7;color:#222!important}
 .hand{display:inline-block;margin-top:3px;font-size:12.5px;font-weight:600;color:var(--blue);background:var(--chip);border-radius:8px;padding:2px 7px}
@@ -601,6 +602,27 @@ const URL_PROF = fromQuery(location.search);
 const BARBELL = new Set(["Жим лежа","Присід зі штангою на плечах","Станова тяга","Жим штанги стоячи",
   "Румунська тяга","Жим лежа вузьким хватом","Фронтальний присід","Штанга на біцепс стоячи",
   "Тяга штанги до пояса в нахилі","Французький жим зі штангою","Жим лежа на похилій лаві"]);
+/* ================= Гриф: не завжди 20 кг ================= */
+const BAR_DEF = {"Штанга на біцепс стоячи":10, "Французький жим зі штангою":10};   // зазвичай Z-гриф
+const barOf = (id,name) => { const b=(D(baseOf(id)).bars||{})[name]; return b!=null ? b : (BAR_DEF[name] ?? 20); };
+const BARN = L10({
+  uk:{h:"Який гриф?", p:"Вага грифа для цієї вправи — млинці перерахуються.", o:{20:"олімпійський",15:"жіночий / легкий",10:"Z-гриф (EZ)",7:"короткий прямий"}, own:"Своя вага грифа, кг", only:"лише гриф"},
+  ru:{h:"Какой гриф?", p:"Вес грифа для этого упражнения — блины пересчитаются.", o:{20:"олимпийский",15:"женский / лёгкий",10:"Z-гриф (EZ)",7:"короткий прямой"}, own:"Свой вес грифа, кг", only:"только гриф"},
+  pl:{h:"Jaki gryf?", p:"Waga gryfu do tego ćwiczenia — talerze się przeliczą.", o:{20:"olimpijski",15:"damski / lekki",10:"łamany (EZ)",7:"krótki prosty"}, own:"Własna waga gryfu, kg", only:"tylko gryf"},
+  en:{h:"Which bar?", p:"Bar weight for this exercise — plates get recalculated.", o:{20:"Olympic",15:"women's / light",10:"EZ curl bar",7:"short straight bar"}, own:"Your own bar weight, kg", only:"bar only"},
+  de:{h:"Welche Stange?", p:"Stangengewicht für diese Übung — die Scheiben werden neu berechnet.", o:{20:"Olympia",15:"Damen / leicht",10:"SZ-Stange (EZ)",7:"kurze gerade Stange"}, own:"Eigenes Stangengewicht, kg", only:"nur Stange"},
+  fr:{h:"Quelle barre ?", p:"Poids de la barre pour cet exercice — les disques sont recalculés.", o:{20:"olympique",15:"femme / légère",10:"barre EZ",7:"barre droite courte"}, own:"Poids de ta barre, kg", only:"barre seule"},
+  es:{h:"¿Qué barra?", p:"Peso de la barra para este ejercicio: los discos se recalculan.", o:{20:"olímpica",15:"de mujer / ligera",10:"barra Z (EZ)",7:"recta corta"}, own:"Peso de tu barra, kg", only:"solo la barra"},
+  it:{h:"Quale bilanciere?", p:"Peso del bilanciere per questo esercizio: i dischi vengono ricalcolati.", o:{20:"olimpico",15:"femminile / leggero",10:"bilanciere EZ",7:"dritto corto"}, own:"Peso del tuo bilanciere, kg", only:"solo bilanciere"},
+  pt:{h:"Que barra?", p:"Peso da barra para este exercício — os discos são recalculados.", o:{20:"olímpica",15:"feminina / leve",10:"barra W (EZ)",7:"reta curta"}, own:"Peso da tua barra, kg", only:"só a barra"}
+});
+function openBar(name){
+  const id=S.active, cur=barOf(id,name);
+  const el=sheet(`<h3>🏋️ ${BARN.h}</h3><p class="exsub">${esc(exName(name))}. ${BARN.p}</p><div class="exlist" style="flex:none">${[20,10].map(b=>`<button class="exitem" data-b="${b}"><b>${kg(b)} ${I.kg}</b> · ${BARN.o[b]}${b===cur?" ✓":""}</button>`).join("")}</div>
+    <button class="ok excancel">${PX.cancel}</button>`);
+  const set=v=>{ if(!(v>0 && v<=40)) return; const b=D(baseOf(id)); (b.bars||(b.bars={}))[name]=v; save(baseOf(id)); haptic("light"); closeSheet(); render(); };
+  el.querySelectorAll("[data-b]").forEach(x=>x.onclick=()=>set(+x.dataset.b));
+}
 const MAIN = new Set(["Жим лежа","Присід зі штангою на плечах","Станова тяга","Жим штанги стоячи","Румунська тяга"]);
 
 function r25(x, up=1.25){ const b=Math.floor(x/2.5+1e-9)*2.5; return (x-b>=up-1e-9)? b+2.5 : b; }
@@ -1843,8 +1865,10 @@ function trainHTML(){
     }
     h += `</div>`;
     if(cur && BARBELL.has(e.name)){
-      const p = plates(cur);
-      if(p && p.length) h += `<div class="plates"><span class="rod">${I.bar} 20</span>${p.map(x=>`<span class="p p${String(x).replace(".","_")}" style="height:${18+x*1.6}px">${kg(x)}</span>`).join("")}<span class="txt">${I.bar} 20 ${I.kg} + ${I.perSide}: ${p.map(kg).join(" + ")}</span></div>`;
+      const bw=barOf(S.active,e.name), p = plates(cur,bw);
+      const rod=`<button class="rod" data-bar="${esc(e.name)}">${I.bar} ${kg(bw)} ▾</button>`;
+      h += `<div class="plates">${rod}${p && p.length ? p.map(x=>`<span class="p p${String(x).replace(".","_")}" style="height:${18+x*1.6}px">${kg(x)}</span>`).join("")+`<span class="txt">${I.bar} ${kg(bw)} ${I.kg} + ${I.perSide}: ${p.map(kg).join(" + ")}</span>`
+        : `<span class="txt">${I.bar} ${kg(bw)} ${I.kg}${p && !p.length ? " · "+BARN.only : ""}</span>`}</div>`;
     }
     h += `<div class="sets">`;
     for(let j=0;j<e.sets;j++){ const on = s[off[i]+j]==="1"; h += `<button class="set ${on?"on":""}" data-set="${off[i]+j}">${e.reps}</button>`; }
@@ -2070,6 +2094,7 @@ document.addEventListener("click", ev=>{
   }
   if(t.dataset.step){ const key=t.dataset.step, inp=document.querySelector(`input[data-w="${key}"]`);
     const v=Math.max(0,(num(inp.value)||0)+parseFloat(t.dataset.v)); setW(key,v); return; }
+  if(t.dataset.bar){ openBar(t.dataset.bar); return; }
   if(t.dataset.reset){ delete D(id).w[t.dataset.reset]; save(id); render(); return; }
   if(t.dataset.alldone){ const [wk,d]=S.sel[id], [x,y]=dayDone(id,wk,d); D(id).sets[wk+"-"+d]=(x===y?"0":"1").repeat(y); save(id); haptic(x===y?"light":"ok"); if(x!==y && T.iv) stopTimer(false); render();
     if(x!==y){ setFx(id,wk,d,-1,x); afterDone(id); } return; }
@@ -2131,7 +2156,7 @@ $("#tMsg").textContent=I.tIdle; $("#tGo").textContent=I.start;
 
 /* ================= Самооновлення ================= */
 // Telegram тримає сторінку в кеші; якщо на GitHub є новіша версія — перезавантажуємось на неї один раз
-const APP_VER = "2026-12-20h";
+const APP_VER = "2026-12-20i";
 (async function selfUpdate(){
   try{
     const r = await fetch(location.pathname + "?ver=" + Date.now(), {cache:"no-store"});
