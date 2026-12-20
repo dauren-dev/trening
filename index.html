@@ -76,6 +76,8 @@ header{background:var(--blue);color:#fff;padding:calc(12px + var(--top-safe)) 16
 .pgic{font-size:34px;line-height:1}
 .pgcol{margin-left:auto;flex:none;width:38px;height:38px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line);font-size:15px;line-height:1;padding:0;cursor:pointer}
 .pgmeta{font-size:13px;color:var(--muted);margin-top:2px}
+.sec.pg.rec{box-shadow:0 0 0 2px #f2b705,0 6px 18px rgba(242,183,5,.18)}
+.recb{display:inline-block;background:#fff4cc;color:#8a6100;font-weight:700;font-size:12.5px;border-radius:999px;padding:4px 10px;margin-bottom:10px}
 .pgtags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .pgtags span{font-size:12.5px;background:var(--chip);border-radius:999px;padding:4px 10px;color:var(--muted)}
 .pgtags b{color:var(--ink);font-weight:600}
@@ -649,6 +651,11 @@ function fromQuery(qs){
   return a;
 }
 const URL_PROF = fromQuery(location.search);
+// програми, які порадив бот (ШІ за голосовим/текстом): першими в переліку, з позначкою 💡
+const REC = (()=>{ let r=new URLSearchParams(location.search).get("r");
+  try{ if(r) localStorage.setItem("titan_rec",r); else r=localStorage.getItem("titan_rec"); }catch(e){}
+  return (r||"").split(",").filter(p=>p && p!=="titan2"); })();
+const RECL = L10({uk:"💡 Порадив бот", pl:"💡 Polecił bot", en:"💡 Suggested by the bot", de:"💡 Vom Bot empfohlen", fr:"💡 Conseillé par le bot", es:"💡 Recomendado por el bot", it:"💡 Consigliato dal bot", pt:"💡 Sugerido pelo bot"});
 const BARBELL = new Set(["Жим лежа","Присід зі штангою на плечах","Станова тяга","Жим штанги стоячи",
   "Румунська тяга","Жим лежа вузьким хватом","Фронтальний присід","Штанга на біцепс стоячи",
   "Тяга штанги до пояса в нахилі","Французький жим зі штангою","Жим лежа на похилій лаві"]);
@@ -1359,10 +1366,11 @@ function pickHTML(){
       <h2 class="pgh">${PG.other}</h2><p class="lead">${PG.pickP}</p>`;
   } else h+=`</div><h1>${PG.pick}</h1><p class="lead">${PG.pickP}</p>`;
   const canHome = tg && tg.addToHomeScreen && tg.isVersionAtLeast && tg.isVersionAtLeast("8.0");
-  const list=PROG_ORDER.filter(p=>p!=="titan2" || t2Open(base));   // один спільний перелік
+  const rec=REC.filter(p=>PROGRAMS[p]);
+  const list=[...rec, ...PROG_ORDER.filter(p=>!rec.includes(p) && (p!=="titan2" || t2Open(base)))];   // один спільний перелік; поради бота — першими
   const card=(p,stage)=>{
     const id=idOf(base,p), P=PROGRAMS[p], t=PG.p[p], [a,b]=totalDone(id), cur=S.prog===p && S.chosen;
-    h+=`<div class="sec pg ${cur?"cur":""}"><div class="pgtop"><span class="pgic">${t.ic}</span><div><h2>${esc(t.name)}</h2>
+    h+=`<div class="sec pg ${cur?"cur":""} ${rec.includes(p)?"rec":""}">${rec.includes(p)?`<div class="recb">${RECL}</div>`:""}<div class="pgtop"><span class="pgic">${t.ic}</span><div><h2>${esc(t.name)}</h2>
       <div class="pgmeta">${P.weeks} ${plural(P.weeks,PG.wk)} · ${P.days} ${PG.perWk}</div></div>
       <button class="pgcol" data-pth="${p}" aria-label="Colour" style="background:linear-gradient(135deg,${THEMES[themeOf(p)][0]},${THEMES[themeOf(p)][1]})">🎨</button></div>
       <div class="pgtags">${stage?`<span>🧭 <b>${fill(NP.ui.stage,{n:stage})}</b></span>`:""}${t.after?`<span>➡️ <b>${esc(t.after)}</b></span>`:""}<span>${PG.goal}: <b>${esc(t.goal)}</b></span><span>${PG.lvl}: <b>${esc(t.lvl)}</b></span></div>
@@ -2833,7 +2841,7 @@ $("#tMsg").textContent=I.tIdle; $("#tGo").textContent=I.start;
 
 /* ================= Самооновлення ================= */
 // Telegram тримає сторінку в кеші; якщо на GitHub є новіша версія — перезавантажуємось на неї один раз
-const APP_VER = "1.1.0"; try{ document.getElementById("appver").textContent="v"+APP_VER; }catch(e){}
+const APP_VER = "1.1.1"; try{ document.getElementById("appver").textContent="v"+APP_VER; }catch(e){}
 (async function selfUpdate(){
   try{
     const r = await fetch(location.pathname + "?ver=" + Date.now(), {cache:"no-store"});
