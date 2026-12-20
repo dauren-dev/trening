@@ -200,6 +200,15 @@ h1{font-family:Manrope,sans-serif;letter-spacing:-.02em;font-weight:800;font-siz
 .badge{font-family:Manrope,sans-serif;font-size:14px;font-weight:600;color:var(--blue);background:var(--blue-soft);border-radius:999px;padding:4px 12px}
 .badge.vol{color:#7c3aed;background:#f1eafe}
 .lead{color:var(--muted);margin:0 0 14px;font-size:15px}
+.limgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.limbtn{border:2px solid var(--line);background:var(--chip);border-radius:14px;padding:12px 8px;font-weight:700;font-size:14.5px;color:var(--ink)}
+.limbtn.on{border-color:var(--warn);background:var(--warn-soft);color:var(--warn)}
+.limsug{margin-top:10px;background:var(--warn-soft);color:var(--warn);border-radius:12px;padding:9px 11px;font-size:13.5px;font-weight:600}
+.limsug.ok{background:var(--green-soft,#e8f7ee);color:var(--green,#16794c)}
+.limacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.limacts button{border:0;border-radius:10px;padding:8px 10px;font-weight:700;font-size:13px;background:#fff;color:var(--ink)}
+.limacts button:first-child{background:var(--blue);color:#fff}
+.limedit{border:0;background:none;color:inherit;font-weight:700;text-decoration:underline;padding:0 0 0 4px;font-size:inherit}
 .note{background:var(--warn-soft);color:var(--warn);border-radius:12px;padding:10px 12px;font-size:14px;margin:0 0 14px}
 
 /* exercise card */
@@ -1034,10 +1043,147 @@ const SW = {
   "Французький жим зі штангою":["Розгинання рук на блоці",3,10,["pick",10]],
   "Французький жим з гантелями":["Розгинання рук на блоці",3,12,["pick",12]],
   "Віджимання щучкою":["Тяга під столом",3,8,["table"]]};
+/* ================= Обмеження за здоров'ям: людина сама вмикає/вимикає ================= */
+const LIM_KEYS = ["shoulder","elbow","back","knee"];
+const LIMT = L10({
+  uk:{h:"🩹 Що турбує?", p:"Познач, що болить або травмоване — застосунок підкаже, які вправи це навантажують, і запропонує заміну. Рішення за тобою. Сильний чи гострий біль — краще пауза й лікар.", loads:"Навантажує {p}", swapTo:"⇄ Замінити на «{n}»", keep:"Залишити", okNow:"Позначку «{p}» знято — повернути «{n}»?", ret:"↩ Повернути", keepSw:"Залишити заміну", pShoulder:"плече", pElbow:"лікті й зап’ястя", pBack:"поперек", pKnee:"коліна",
+      shoulder:"💪 Плече", elbow:"🦾 Лікті / зап’ястя", back:"🔙 Поперек", knee:"🦵 Коліна", btn:"🩹 Здоров’я", ok:"все добре", edit:"змінити ›", done:"Готово",
+      nBack:"⚠️ Поперек: без різких нахилів і великих ваг на спину. Біль у попереку — зменш вагу або пропусти вправу.",
+      nKnee:"⚠️ Коліна: рухайся плавно й без болю. Болить коліно — зменш амплітуду чи вагу або пропусти вправу.",
+      nElbow:"⚠️ Лікті й зап’ястя: без ривків, хват — зручний. Біль — зменш вагу або пропусти вправу."},
+  pl:{h:"🩹 Co dolega?", p:"Zaznacz, co boli lub jest kontuzjowane — aplikacja podpowie, które ćwiczenia to obciążają, i zaproponuje zamianę. Decyzja należy do ciebie. Silny lub ostry ból — lepiej przerwa i lekarz.", loads:"Obciąża {p}", swapTo:"⇄ Zamień na „{n}”", keep:"Zostaw", okNow:"Odznaczono „{p}” — przywrócić „{n}”?", ret:"↩ Przywróć", keepSw:"Zostaw zamianę", pShoulder:"bark", pElbow:"łokcie i nadgarstki", pBack:"lędźwie", pKnee:"kolana",
+      shoulder:"💪 Bark", elbow:"🦾 Łokcie / nadgarstki", back:"🔙 Lędźwie", knee:"🦵 Kolana", btn:"🩹 Zdrowie", ok:"wszystko OK", edit:"zmień ›", done:"Gotowe",
+      nBack:"⚠️ Lędźwie: bez gwałtownych skłonów i dużych ciężarów na plecy. Ból w lędźwiach — zmniejsz ciężar lub pomiń ćwiczenie.",
+      nKnee:"⚠️ Kolana: ruszaj się płynnie i bez bólu. Boli kolano — zmniejsz zakres lub ciężar albo pomiń ćwiczenie.",
+      nElbow:"⚠️ Łokcie i nadgarstki: bez szarpania, chwyt wygodny. Ból — zmniejsz ciężar lub pomiń ćwiczenie."},
+  en:{h:"🩹 Anything bothering you?", p:"Mark what hurts or is injured — the app will point out which exercises load it and suggest a swap. The choice is yours. Severe or sharp pain — better take a break and see a doctor.", loads:"Loads your {p}", swapTo:"⇄ Swap for “{n}”", keep:"Keep", okNow:"“{p}” unticked — bring back “{n}”?", ret:"↩ Bring back", keepSw:"Keep the swap", pShoulder:"shoulder", pElbow:"elbows and wrists", pBack:"lower back", pKnee:"knees",
+      shoulder:"💪 Shoulder", elbow:"🦾 Elbows / wrists", back:"🔙 Lower back", knee:"🦵 Knees", btn:"🩹 Health", ok:"all good", edit:"change ›", done:"Done",
+      nBack:"⚠️ Lower back: no sudden bending and no heavy loads on the spine. Lower-back pain — lower the weight or skip the exercise.",
+      nKnee:"⚠️ Knees: move smoothly and pain-free. If a knee hurts — shorten the range or lower the weight, or skip the exercise.",
+      nElbow:"⚠️ Elbows and wrists: no jerking, use a comfortable grip. Pain — lower the weight or skip the exercise."},
+  de:{h:"🩹 Was macht dir zu schaffen?", p:"Markiere, was schmerzt oder verletzt ist — die App zeigt, welche Übungen das belasten, und schlägt einen Tausch vor. Du entscheidest. Starker oder stechender Schmerz — lieber Pause und Arzt.", loads:"Belastet {p}", swapTo:"⇄ Tauschen gegen „{n}“", keep:"Behalten", okNow:"„{p}“ nicht mehr markiert — „{n}“ zurückholen?", ret:"↩ Zurückholen", keepSw:"Tausch behalten", pShoulder:"die Schulter", pElbow:"Ellbogen und Handgelenke", pBack:"den unteren Rücken", pKnee:"die Knie",
+      shoulder:"💪 Schulter", elbow:"🦾 Ellbogen / Handgelenke", back:"🔙 Unterer Rücken", knee:"🦵 Knie", btn:"🩹 Gesundheit", ok:"alles gut", edit:"ändern ›", done:"Fertig",
+      nBack:"⚠️ Unterer Rücken: kein ruckartiges Beugen, keine schweren Lasten auf der Wirbelsäule. Rückenschmerz — Gewicht senken oder Übung auslassen.",
+      nKnee:"⚠️ Knie: gleichmäßig und schmerzfrei bewegen. Tut ein Knie weh — Bewegungsumfang oder Gewicht verringern oder Übung auslassen.",
+      nElbow:"⚠️ Ellbogen und Handgelenke: nicht reißen, bequemer Griff. Schmerz — Gewicht senken oder Übung auslassen."},
+  fr:{h:"🩹 Quelque chose te gêne ?", p:"Coche ce qui fait mal ou est blessé : l’appli t’indique les exercices qui le sollicitent et propose un remplacement. C’est toi qui décides. Douleur forte ou vive — mieux vaut une pause et un médecin.", loads:"Sollicite {p}", swapTo:"⇄ Remplacer par « {n} »", keep:"Garder", okNow:"« {p} » décoché — remettre « {n} » ?", ret:"↩ Remettre", keepSw:"Garder le remplacement", pShoulder:"l’épaule", pElbow:"les coudes et poignets", pBack:"le bas du dos", pKnee:"les genoux",
+      shoulder:"💪 Épaule", elbow:"🦾 Coudes / poignets", back:"🔙 Bas du dos", knee:"🦵 Genoux", btn:"🩹 Santé", ok:"tout va bien", edit:"modifier ›", done:"OK",
+      nBack:"⚠️ Bas du dos : pas de flexions brusques ni de charges lourdes sur la colonne. Douleur lombaire — baisse la charge ou saute l’exercice.",
+      nKnee:"⚠️ Genoux : bouge en douceur et sans douleur. Si un genou fait mal, réduis l’amplitude ou la charge, ou saute l’exercice.",
+      nElbow:"⚠️ Coudes et poignets : pas d’à-coups, prise confortable. Douleur — baisse la charge ou saute l’exercice."},
+  es:{h:"🩹 ¿Algo te molesta?", p:"Marca lo que duele o está lesionado: la app te indicará qué ejercicios lo cargan y te propondrá un cambio. Tú decides. Dolor fuerte o agudo: mejor una pausa y un médico.", loads:"Carga {p}", swapTo:"⇄ Cambiar por «{n}»", keep:"Mantener", okNow:"«{p}» desmarcado: ¿recuperar «{n}»?", ret:"↩ Recuperar", keepSw:"Mantener el cambio", pShoulder:"el hombro", pElbow:"codos y muñecas", pBack:"la zona lumbar", pKnee:"las rodillas",
+      shoulder:"💪 Hombro", elbow:"🦾 Codos / muñecas", back:"🔙 Zona lumbar", knee:"🦵 Rodillas", btn:"🩹 Salud", ok:"todo bien", edit:"cambiar ›", done:"Listo",
+      nBack:"⚠️ Zona lumbar: sin inclinaciones bruscas ni cargas pesadas sobre la columna. Si duele la zona lumbar, baja el peso o sáltate el ejercicio.",
+      nKnee:"⚠️ Rodillas: muévete con suavidad y sin dolor. Si duele una rodilla, reduce el recorrido o el peso, o sáltate el ejercicio.",
+      nElbow:"⚠️ Codos y muñecas: sin tirones, agarre cómodo. Si duele, baja el peso o sáltate el ejercicio."},
+  it:{h:"🩹 Qualcosa ti dà fastidio?", p:"Segna cosa fa male o è infortunato: l’app ti indica quali esercizi lo caricano e propone una sostituzione. Decidi tu. Dolore forte o acuto: meglio una pausa e un medico.", loads:"Carica {p}", swapTo:"⇄ Sostituisci con «{n}»", keep:"Tieni", okNow:"«{p}» non più segnato: ripristinare «{n}»?", ret:"↩ Ripristina", keepSw:"Tieni la sostituzione", pShoulder:"la spalla", pElbow:"gomiti e polsi", pBack:"la zona lombare", pKnee:"le ginocchia",
+      shoulder:"💪 Spalla", elbow:"🦾 Gomiti / polsi", back:"🔙 Zona lombare", knee:"🦵 Ginocchia", btn:"🩹 Salute", ok:"tutto bene", edit:"cambia ›", done:"Fatto",
+      nBack:"⚠️ Zona lombare: niente piegamenti bruschi né carichi pesanti sulla colonna. Dolore lombare: abbassa il peso o salta l’esercizio.",
+      nKnee:"⚠️ Ginocchia: muoviti in modo fluido e senza dolore. Se un ginocchio fa male, riduci l’escursione o il peso, oppure salta l’esercizio.",
+      nElbow:"⚠️ Gomiti e polsi: niente strappi, presa comoda. Dolore: abbassa il peso o salta l’esercizio."},
+  pt:{h:"🩹 Alguma coisa te incomoda?", p:"Marca o que dói ou está lesionado — a app indica que exercícios o sobrecarregam e sugere uma troca. A decisão é tua. Dor forte ou aguda — melhor uma pausa e um médico.", loads:"Sobrecarrega {p}", swapTo:"⇄ Trocar por «{n}»", keep:"Manter", okNow:"«{p}» desmarcado — repor «{n}»?", ret:"↩ Repor", keepSw:"Manter a troca", pShoulder:"o ombro", pElbow:"cotovelos e pulsos", pBack:"a lombar", pKnee:"os joelhos",
+      shoulder:"💪 Ombro", elbow:"🦾 Cotovelos / pulsos", back:"🔙 Lombar", knee:"🦵 Joelhos", btn:"🩹 Saúde", ok:"tudo bem", edit:"alterar ›", done:"Pronto",
+      nBack:"⚠️ Lombar: nada de inclinações bruscas nem cargas pesadas na coluna. Dor lombar — baixa a carga ou salta o exercício.",
+      nKnee:"⚠️ Joelhos: mexe-te de forma suave e sem dor. Se um joelho doer, reduz a amplitude ou a carga, ou salta o exercício.",
+      nElbow:"⚠️ Cotovelos e pulsos: sem esticões, pega confortável. Dor — baixa a carga ou salta o exercício."}
+});
+// заміни: назва → варіанти [вправа, підходи, повтори, підказка]; 0 = як в оригіналі; береться перший, якого ще немає в цьому дні
+const P10=["pick",10], P12=["pick",12];
+const SWL = {
+  shoulder: Object.fromEntries(Object.entries(SW).map(([k,v])=>[k,[[v[0],v[1],v[2],v[3]]]])),
+  elbow: {
+    "Французький жим зі штангою":[["Розгинання рук на блоці",3,12,P12]],
+    "Французький жим з гантелями":[["Розгинання рук на блоці",3,12,P12]],
+    "Жим лежа вузьким хватом":[["Розгинання рук на блоці",3,12,P12],["Жим гантелей на похилій лаві",3,10,P10]],
+    "Штанга на біцепс стоячи":[["Молотки з гантелями",3,10,P10],["Гантелі на біцепс",3,10,P10]],
+    "Підтягування з обтяженням":[["Підтягування",0,0,["bw"]],["Тяга верхнього блоку",3,10,P10]],
+    "Зворотні віджимання від стільця":[["Віджимання",0,0,["bw"]]],
+    "Віджимання вузьким хватом":[["Віджимання",0,0,["bw"]],["Тяга під столом",3,8,["table"]]]},
+  back: {
+    "Станова тяга":[["Ягідний міст",3,10,P10],["Згинання ніг у тренажері",3,12,P12]],
+    "Румунська тяга":[["Згинання ніг у тренажері",3,12,P12],["Ягідний міст",3,12,P12]],
+    "Гіперекстензії":[["Ягідний міст",3,12,P12],["Згинання ніг у тренажері",3,12,P12]],
+    "Тяга штанги до пояса в нахилі":[["Тяга гантелі однією рукою",3,10,P10],["Тяга верхнього блоку",3,10,P10]],
+    "Присід зі штангою на плечах":[["Жим ногами в тренажері",3,10,P10]],
+    "Фронтальний присід":[["Жим ногами в тренажері",3,10,P10],["Випади з гантелями",3,10,P10]],
+    "Румунська тяга з рюкзаком":[["Ягідний міст",3,15,["hip"]]],
+    "Тяга рюкзака в нахилі":[["Тяга під столом",3,10,["table"]]],
+    "Присід з рюкзаком":[["Випади назад",3,12,["bwHome"]]],
+    "Берпі":[["Ходьба на доріжці під нахилом",0,0,["fin"]]]},
+  knee: {
+    "Присід зі штангою на плечах":[["Ягідний міст",3,10,P10],["Румунська тяга",3,10,P10]],
+    "Фронтальний присід":[["Румунська тяга",3,10,P10],["Ягідний міст",3,12,P12]],
+    "Жим ногами в тренажері":[["Згинання ніг у тренажері",3,12,P12],["Ягідний міст",3,12,P12]],
+    "Випади з гантелями":[["Ягідний міст",3,12,P12],["Згинання ніг у тренажері",3,12,P12]],
+    "Болгарські випади з гантелями":[["Ягідний міст",3,12,P12],["Згинання ніг у тренажері",3,12,P12]],
+    "Розгинання ніг у тренажері":[["Згинання ніг у тренажері",3,12,P12],["Ягідний міст",3,12,P12]],
+    "Присід з рюкзаком":[["Румунська тяга з рюкзаком",3,12,["bag",12]],["Ягідний міст",3,15,["hip"]]],
+    "Болгарські випади зі стільцем":[["Ягідний міст",3,15,["hip"]],["Румунська тяга з рюкзаком",3,12,["bag",12]]],
+    "Випади назад":[["Ягідний міст",3,15,["hip"]],["Румунська тяга з рюкзаком",3,12,["bag",12]]],
+    "Берпі":[["Ходьба на доріжці під нахилом",0,0,["fin"]]]}
+};
+// якщо всі варіанти вже є в цьому дні — безпечні запасні (без повторів)
+const LIM_FALL=[["Прес",3,15,["bw"]],["Скручування",3,15,["bw"]],["Велосипед (прес)",3,20,["bw"]],["Підйоми на носки",3,15,["pick",15]]];
+// що в людини зараз: з бота може прийти «плече»; власний вибір у застосунку — головніший
+function limOf(id){ const b=baseOf(id); return Object.assign({shoulder:!!PRESETS[b].w.shoulder}, D(b).lim||{}); }
+function applyLim(L, lim){
+  L = L.slice();
+  for(const k of LIM_KEYS){ if(!lim[k]) continue;
+    for(let i=0;i<L.length;i++){ const e=L[i], c=SWL[k][e[0]]; if(!c) continue;
+      const have=L.map(x=>x[0]), r=c.concat(LIM_FALL).find(x=>!have.includes(x[0])) || c[0];
+      L[i]=[r[0], r[1]||e[1], r[2]||e[2], null, r[3]]; } }
+  return L;
+}
+const LIM_P = {shoulder:"pShoulder", elbow:"pElbow", back:"pBack", knee:"pKnee"};
+// підказка для вправи: навантажує те, що болить → запропонувати заміну; або «вже не болить» → запропонувати повернути
+function limSug(id, list, e){
+  if(e.extra) return null;
+  const X=D(id), lim=limOf(id), ls=X.limSw||{};
+  if(e.orig){ const k=ls[e.orig]; return k && !lim[k] ? {back:true, k, n:e.orig} : null; }
+  if((X.keep||{})[e.name]) return null;
+  for(const k of LIM_KEYS){ if(!lim[k]) continue; const c=SWL[k][e.name]; if(!c) continue;
+    const have=list.map(x=>x.name), r=c.concat(LIM_FALL).find(x=>!have.includes(x[0])) || c[0];
+    return {k, to:r[0]}; }
+  return null;
+}
+function limSugHTML(sg, i){
+  if(!sg) return "";
+  if(sg.back) return `<div class="limsug ok">✅ ${esc(fill(LIMT.okNow,{p:LIMT[sg.k].replace(/^\S+\s/,""), n:exName(sg.n)}))}
+    <div class="limacts"><button data-limret="${i}">${LIMT.ret}</button><button data-limkeepsw="${i}">${LIMT.keepSw}</button></div></div>`;
+  return `<div class="limsug">⚠️ ${esc(fill(LIMT.loads,{p:LIMT[LIM_P[sg.k]]}))}
+    <div class="limacts"><button data-limsw="${i}" data-to="${esc(sg.to)}">${esc(fill(LIMT.swapTo,{n:exName(sg.to)}))}</button><button data-limkeep="${i}">${LIMT.keep}</button></div></div>`;
+}
+// старе «хворе плече» з бота мінялося саме — переносимо як звичайні заміни (вправи в людини не зміняться)
+function limMigrate(base){
+  const B=D(base); if(B.limMig) return; B.limMig=1;
+  if(PRESETS[base].w.shoulder && !B.lim){
+    PROG_ORDER.forEach(p=>{ const id=idOf(base,p), X=D(id); X.swap=X.swap||{}; X.limSw=X.limSw||{};
+      Object.keys(SW).forEach(k=>{ if(!X.swap[k]){ X.swap[k]=SW[k][0]; X.limSw[k]="shoulder"; } }); if(id!==base) save(id); });
+  }
+  save(base);
+}
+function limNotes(id){
+  const lim=limOf(id), m={shoulder:I.shoulder, back:LIMT.nBack, knee:LIMT.nKnee, elbow:LIMT.nElbow};
+  return LIM_KEYS.filter(k=>lim[k]).map(k=>`<p class="note">${m[k]} <button class="limedit" data-lim="1">${LIMT.edit}</button></p>`).join("");
+}
+function limLabel(id){ const lim=limOf(id||S.active||S.base), on=LIM_KEYS.filter(k=>lim[k]);
+  return LIMT.btn + ": " + (on.length ? on.map(k=>LIMT[k].replace(/^\S+\s/,"")).join(", ") : LIMT.ok); }
+function openLim(){
+  const b=baseOf(S.active||S.base);
+  const draw=()=>{ const lim=limOf(b);
+    return `<h3>${LIMT.h}</h3><p class="exsub">${LIMT.p}</p><div class="limgrid">${LIM_KEYS.map(k=>`<button class="limbtn ${lim[k]?"on":""}" data-limk="${k}">${lim[k]?"✓ ":""}${LIMT[k]}</button>`).join("")}</div>
+      <button class="ok" style="margin-top:14px">${LIMT.done}</button>`; };
+  const el=sheet(draw());
+  const wire=()=>{ el.querySelectorAll("[data-limk]").forEach(x=>x.onclick=()=>{ const k=x.dataset.limk, lim=limOf(b);
+      (D(b).lim||(D(b).lim={}))[k]=!lim[k]; save(b); haptic("light");
+      if(!lim[k]) PROG_ORDER.forEach(p=>{ const X=D(idOf(b,p)); if(X.keep) Object.keys(X.keep).forEach(n=>{ if(SWL[k][n]) delete X.keep[n]; }); });
+      el.firstElementChild.innerHTML=draw(); wire(); render(); }); };
+  wire();
+}
+
 function wo(id,wk,d){
   const w=weightsOf(id);
-  let L=PR(id).list(w,wk,d);
-  if(w.shoulder) L=L.map(e => SW[e[0]] ? [SW[e[0]][0], SW[e[0]][1]||e[1], SW[e[0]][2]||e[2], null, SW[e[0]][3]] : e);
+  let L=PR(id).list(w,wk,d);   // вправи не міняємо самі — лише підказуємо (limSug)
   const X=D(id), sw=X.swap||{}, ex=(X.extra||{})[d]||[];
   // свої заміни: та сама схема підходів, вагу підбирає людина
   let out=L.map(([name,sets,reps,kgv,hint,unit]) => sw[name]
@@ -1078,7 +1224,8 @@ function pickHTML(){
   if(canHome) h += `<button class="homelink" data-home="1">${I.homeBtn}</button>`;
   h += `<div class="setrow"><button class="homelink langlink" data-langs="1">🌐 ${LANGS.find(x=>x[0]===LANG)[1].replace(/^[^\p{L}]+\s*/u,"")} ▾</button>`;
   h += `<button class="homelink langlink" data-themes="1"><i class="thdot"></i> ${(THEME_N[LANG]||THEME_N.en)[THEME]} ▾</button>`;
-  h += `<button class="homelink langlink" data-sndh="1">${sndLabel()}</button></div>`;
+  h += `<button class="homelink langlink" data-sndh="1">${sndLabel()}</button>`;
+  h += `<button class="homelink langlink" data-lim="1">${esc(limLabel(base))}</button></div>`;
   return h;
 }
 function chooseProg(p){
@@ -1865,7 +2012,7 @@ function trainHTML(){
   const PH=phaseInfo(id,wk);
   h += `<h1>${I.week} ${wk} · ${DL[d-1]} <span class="badge ${PH.alt?"vol":""}">${PH.l}</span></h1>`;
   h += `<p class="lead">${PH.lead}</p>`;
-  if(w.shoulder) h += `<p class="note">${I.shoulder}</p>`;
+  h += limNotes(id);
   const list = wo(id,wk,d), off = offsets(list), s = setStr(id,wk,d);
   list.forEach((e,i)=>{
     const key = wk+"-"+d+"-"+i, own = D(id).w[key];
@@ -1880,7 +2027,8 @@ function trainHTML(){
       <div class="top"><div><p class="title">${esc(exName(e.name))}</p>
       <div class="scheme">${e.sets} ${plural(e.sets,I.sets)} × ${e.reps} ${e.unit?PG[e.unit==="s"?"sec":"min"]:plural(e.reps,I.reps)}</div>
       ${e.orig?`<div class="was">${PX.was}: ${esc(exName(e.orig))}</div>`:""}
-      <div class="exa">${e.extra?`<button data-rm="${e.xi}">${PX.rm}</button>`:`<button data-swap="${i}">${PX.swap}</button>`}</div></div>`;
+      <div class="exa">${e.extra?`<button data-rm="${e.xi}">${PX.rm}</button>`:`<button data-swap="${i}">${PX.swap}</button>`}</div>
+      </div>`;
     if(e.unit){ /* час — без ваги */ }
     else if(base!=null){
       h += `<div class="wbox"><div class="wbig"><input type="text" inputmode="decimal" autocomplete="off" data-w="${key}" value="${kg(cur)}"></div>
@@ -1892,7 +2040,7 @@ function trainHTML(){
       h += `<div class="wbox wsmall"><input type="text" inputmode="decimal" autocomplete="off" data-w="${key}" value="${own==null?"":kg(own)}" placeholder="${I.kg}">
         <span class="kgl">${own==null ? I.enterW : I.yourW}</span>${DB(e.name)?`<span class="hand">${I.perHand}</span>`:""}</div>`;
     }
-    h += `</div>`;
+    h += `</div>` + limSugHTML(limSug(id,list,e), i);   // підказка про здоров'я — на всю ширину картки
     if(cur && BARBELL.has(e.name)){
       const bw=barOf(S.active,e.name), p = plates(cur,bw);
       const rod=`<button class="rod" data-bar="${esc(e.name)}">${I.bar} ${kg(bw)} ▾</button>`;
@@ -2106,6 +2254,15 @@ document.addEventListener("click", ev=>{
   if(t.dataset.langs){ openLangs(); return; }
   if(t.dataset.themes){ openThemes(); return; }
   if(t.dataset.pth){ haptic("light"); openThemes(t.dataset.pth); return; }
+  if(t.dataset.lim){ haptic("light"); openLim(); return; }
+  if(t.dataset.limsw!=null || t.dataset.limkeep!=null || t.dataset.limret!=null || t.dataset.limkeepsw!=null){
+    const [wk,d]=S.sel[id], e=wo(id,wk,d)[+(t.dataset.limsw??t.dataset.limkeep??t.dataset.limret??t.dataset.limkeepsw)]; if(!e) return;
+    const X=D(id); X.swap=X.swap||{}; X.limSw=X.limSw||{}; X.keep=X.keep||{};
+    if(t.dataset.limsw!=null){ X.swap[e.name]=t.dataset.to; X.limSw[e.name]=limSug(id,wo(id,wk,d),e).k; haptic("ok"); }
+    else if(t.dataset.limkeep!=null){ X.keep[e.name]=1; haptic("light"); }
+    else if(t.dataset.limret!=null){ delete X.swap[e.orig]; delete X.limSw[e.orig]; delete X.keep[e.orig]; haptic("ok"); }
+    else { delete X.limSw[e.orig]; haptic("light"); }
+    save(id); render(); return; }
   if(t.dataset.sndh){ haptic("light"); unlockBeep(); setSnd(SND==="1"?"0":"1"); return; }
   if(t.dataset.home){ haptic(); try{ tg.addToHomeScreen(); }catch(e){} return; }
   if(t.dataset.swap!=null){ openSwap(+t.dataset.swap); return; }
@@ -2258,7 +2415,7 @@ $("#tMsg").textContent=I.tIdle; $("#tGo").textContent=I.start;
 
 /* ================= Самооновлення ================= */
 // Telegram тримає сторінку в кеші; якщо на GitHub є новіша версія — перезавантажуємось на неї один раз
-const APP_VER = "1.0.21"; try{ document.getElementById("appver").textContent="v"+APP_VER; }catch(e){}
+const APP_VER = "1.0.22"; try{ document.getElementById("appver").textContent="v"+APP_VER; }catch(e){}
 (async function selfUpdate(){
   try{
     const r = await fetch(location.pathname + "?ver=" + Date.now(), {cache:"no-store"});
@@ -2306,6 +2463,7 @@ const APP_VER = "1.0.21"; try{ document.getElementById("appver").textContent="v"
     for(let wk=1;wk<=8;wk++) wo(lock,wk,2).forEach((e,i)=>{ if(e.name==="Жим штанги стоячи") delete D(lock).w[wk+"-2-"+i]; });
     D(lock).ohpFix=1; save(lock); }
   if(!D(lock).badges) D(lock).badges = earned(lock);   // старий прогрес — без залпу сповіщень
+  limMigrate(lock);
   S.base = lock;
   // програма: збережений вибір; хто вже тренувався за «Титаном» — лишається на ньому; новенькі — вибирають
   let pg = PROGRAMS[d.t_prog] ? d.t_prog : null;
