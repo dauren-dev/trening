@@ -341,12 +341,14 @@ const PTH_DEF={titan:"blue", titan2:"red", start:"green", mass:"orange", cut:"te
 let PTH = (()=>{ try{ return JSON.parse(localStorage.getItem("titan_pth"))||{}; }catch(e){ return {}; } })();
 let OLD_THEME = (()=>{ try{ return localStorage.getItem("titan_theme"); }catch(e){ return null; } })();
 function themeOf(p){ return THEMES[PTH[p]] ? PTH[p] : (PTH_DEF[p]||"blue"); }
+// колір самого застосунку (головний екран) — окремо від програм; без вибору — колір, обраний раніше, або синій
+function appTheme(){ return THEMES[PTH.app] ? PTH.app : (THEMES[OLD_THEME] ? OLD_THEME : "blue"); }
 function migrateTheme(){   // колір, обраний раніше для всього застосунку, лишається за поточною програмою
   if(THEMES[OLD_THEME] && S.prog && !PTH[S.prog]){ PTH[S.prog]=OLD_THEME; savePth(); } }
 function savePth(){ try{ localStorage.setItem("titan_pth",JSON.stringify(PTH)); }catch(e){} store.set("t_pth",JSON.stringify(PTH)); }
 function openThemes(pp){
-  const N=THEME_N[LANG]||THEME_N.en, P=pp||S.prog||"titan", cur=themeOf(P), pt=PG.p[P];
-  const el=sheet(`<h3>${N.h}</h3><p class="exsub">${pt.ic} ${esc(pt.name)} · ${PC.sub}</p><div class="thgrid">${Object.keys(THEMES).map(k=>`<button class="thsw ${k===cur?"on":""}" data-th="${k}"><i style="background:linear-gradient(135deg,${THEMES[k][0]},${THEMES[k][1]})"></i><span>${N[k]}</span></button>`).join("")}</div><button class="ok excancel">${PX.cancel}</button>`);
+  const N=THEME_N[LANG]||THEME_N.en, P=pp||(S.tab==="pick"?"app":progOf(S.active)), cur=P==="app"?appTheme():themeOf(P), pt=PG.p[P];
+  const el=sheet(`<h3>${N.h}</h3><p class="exsub">${P==="app"?PC.app:`${pt.ic} ${esc(pt.name)} · ${PC.sub}`}</p><div class="thgrid">${Object.keys(THEMES).map(k=>`<button class="thsw ${k===cur?"on":""}" data-th="${k}"><i style="background:linear-gradient(135deg,${THEMES[k][0]},${THEMES[k][1]})"></i><span>${N[k]}</span></button>`).join("")}</div><button class="ok excancel">${PX.cancel}</button>`);
   el.querySelectorAll("[data-th]").forEach(b=>b.onclick=()=>{
     PTH[P]=b.dataset.th; savePth(); haptic("light");
     el.querySelectorAll("[data-th]").forEach(x=>x.classList.toggle("on", x===b)); render(); });
@@ -1583,7 +1585,8 @@ function titanDone(base){ const id=idOf(base,"titan"), P=PROGRAMS.titan;
 function t2Open(base){ const t2=D(idOf(base,"titan2"));
   return titanDone(base) || Object.values(t2.sets||{}).some(s=>s.includes("1")) || S.prog==="titan2"; }
 function t2Info(){   // один раз: що після «Титану» відкриється «Титан II»
-  const base=S.base; if(!base || D(base).t2Info || titanDone(base)) return;
+  const base=S.base; if(!base || D(base).t2Info || titanDone(base) || S.tab==="pick" || progOf(S.active)!=="titan") return;
+  const open=$("#sheet"); if(open && open.classList.contains("show")) return;   // інше вікно відкрите — покажемо наступного разу
   D(base).t2Info=1; save(base);
   const el=sheet(`<div style="text-align:center"><div class="ic">⚔️</div><h3>${esc(T2I.h)}</h3><p>${esc(T2I.p)}</p><button class="ok" style="margin-top:16px">${esc(T2I.ok)}</button></div>`);
   el.querySelector(".ok").onclick=()=>closeSheet();
@@ -1831,7 +1834,7 @@ function renderHeader(){
 
 function render(){
   const y = window.scrollY;   // зберегти місце на сторінці — не стрибати вгору
-  applyTheme(themeOf(progOf(S.active)));   // колір програми, яку зараз відкрито
+  applyTheme(S.tab==="pick" ? appTheme() : themeOf(progOf(S.active)));   // головний екран — колір застосунку, програма — свій
   if(S.tab!=="pick" && progOf(S.active)==="titan" && S.base && !D(S.base).t2Info) setTimeout(t2Info, 500);
   renderHeader();
   const m = $("#main");
@@ -2167,14 +2170,14 @@ function tick(){
 }
 /* ---- звук наприкінці перерви (навушники): питаємо один раз, далі кнопка 🔔/🔕 ---- */
 const PC = L10({
-  uk:{sub:"кожна програма — свого кольору", snd:"Звук", on:"увімк.", off:"вимк."},
-  pl:{sub:"każdy program ma swój kolor", snd:"Dźwięk", on:"wł.", off:"wył."},
-  en:{sub:"each program has its own colour", snd:"Sound", on:"on", off:"off"},
-  de:{sub:"jedes Programm in seiner eigenen Farbe", snd:"Ton", on:"an", off:"aus"},
-  fr:{sub:"chaque programme a sa couleur", snd:"Son", on:"activé", off:"coupé"},
-  es:{sub:"cada programa con su color", snd:"Sonido", on:"sí", off:"no"},
-  it:{sub:"ogni programma ha il suo colore", snd:"Suono", on:"sì", off:"no"},
-  pt:{sub:"cada programa com a sua cor", snd:"Som", on:"ligado", off:"desligado"}
+  uk:{app:"колір застосунку — головний екран і вибір програм; у кожної програми свій колір", sub:"кожна програма — свого кольору", snd:"Звук", on:"увімк.", off:"вимк."},
+  pl:{app:"kolor aplikacji — ekran główny i wybór programów; każdy program ma własny kolor", sub:"każdy program ma swój kolor", snd:"Dźwięk", on:"wł.", off:"wył."},
+  en:{app:"app colour — home screen and program picker; each program has its own colour", sub:"each program has its own colour", snd:"Sound", on:"on", off:"off"},
+  de:{app:"App-Farbe — Startbildschirm und Programmauswahl; jedes Programm hat seine eigene Farbe", sub:"jedes Programm in seiner eigenen Farbe", snd:"Ton", on:"an", off:"aus"},
+  fr:{app:"couleur de l’appli — écran d’accueil et choix du programme ; chaque programme a sa couleur", sub:"chaque programme a sa couleur", snd:"Son", on:"activé", off:"coupé"},
+  es:{app:"color de la app: pantalla principal y elección de programa; cada programa tiene su color", sub:"cada programa con su color", snd:"Sonido", on:"sí", off:"no"},
+  it:{app:"colore dell’app: schermata principale e scelta del programma; ogni programma ha il suo colore", sub:"ogni programma ha il suo colore", snd:"Suono", on:"sì", off:"no"},
+  pt:{app:"cor da app — ecrã principal e escolha de programa; cada programa tem a sua cor", sub:"cada programa com a sua cor", snd:"Som", on:"ligado", off:"desligado"}
 });
 const T2I = L10({
   uk:{h:"Попереду — «Титан II»", p:"Пройди всі 8 тижнів «Титану» — і відкриється «Титан II»: старт з твоїх нових ваг, 5×3, а тиждень 8 — тест рекордів.", ok:"Зрозуміло 💪"},
@@ -2255,7 +2258,7 @@ $("#tMsg").textContent=I.tIdle; $("#tGo").textContent=I.start;
 
 /* ================= Самооновлення ================= */
 // Telegram тримає сторінку в кеші; якщо на GitHub є новіша версія — перезавантажуємось на неї один раз
-const APP_VER = "1.0.20"; try{ document.getElementById("appver").textContent="v"+APP_VER; }catch(e){}
+const APP_VER = "1.0.21"; try{ document.getElementById("appver").textContent="v"+APP_VER; }catch(e){}
 (async function selfUpdate(){
   try{
     const r = await fetch(location.pathname + "?ver=" + Date.now(), {cache:"no-store"});
@@ -2310,7 +2313,6 @@ const APP_VER = "1.0.20"; try{ document.getElementById("appver").textContent="v"
   S.prog = pg || "titan"; S.chosen = !!pg;
   S.active = idOf(lock, S.prog);
   if(!D(S.active).badges) D(S.active).badges = earned(S.active);
-  if(S.chosen) migrateTheme();
   S.tab = "pick";   // кожен запуск: привітання і вибір програми (своя — кнопкою «Продовжити»)
   render();
   homeBanner();
