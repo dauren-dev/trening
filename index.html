@@ -127,6 +127,7 @@ header{background:var(--blue);color:#fff;padding:calc(12px + var(--top-safe)) 16
 .ownback{color:var(--blue);font-weight:700;padding:4px 0}
 .ownlist{max-height:40vh}
 .owsec{display:flex;align-items:center;gap:6px;font-size:14px}
+.ordreset:disabled{opacity:.4}
 .exlist{overflow-y:auto;flex:1;min-height:120px;margin:10px 0;border-radius:12px;border:1.5px solid var(--line)}
 .exitem{display:block;width:100%;text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);font-size:15.5px}
 .exitem:active{background:var(--blue-soft)}
@@ -1728,7 +1729,8 @@ function openOrder(){
   draw();
   box.onclick=ev=>{ const b=ev.target.closest("[data-mv]"); if(!b||b.disabled) return; const n=+b.dataset.mv, m=n+(+b.dataset.dir);
     [cur[n],cur[m]]=[cur[m],cur[n]]; haptic("light"); draw(); const r=box.children[m]; r&&r.scrollIntoView({block:"nearest"}); };
-  el.querySelector(".ordreset").onclick=()=>{ cur=list.map((_,i)=>i); haptic("light"); draw(); };
+  const rs=el.querySelector(".ordreset"), X0=D(id); rs.disabled=!(X0.ord && X0.ord[ordSlot(d,list)]);
+  rs.onclick=()=>{ const X=D(id); if(X.ord) delete X.ord[ordSlot(d,list)]; save(id); closeSheet(); render(); haptic("ok"); };   // одразу повертає порядок програми
   el.querySelector(".ordok").onclick=()=>{ const X=D(id); X.ord=X.ord||{};
     const sl=ordSlot(d,list); if(cur.every((v,n)=>v===n)) delete X.ord[sl]; else X.ord[sl]=cur.map(i=>keys[i]);
     save(id); render(); haptic("ok"); };
@@ -3062,7 +3064,7 @@ $("#tMsg").textContent=I.tIdle; $("#tGo").textContent=I.start;
 
 /* ================= Самооновлення ================= */
 // Telegram тримає сторінку в кеші; якщо на GitHub є новіша версія — перезавантажуємось на неї один раз
-const APP_VER = "1.2.1"; try{ document.getElementById("appver").textContent="v"+APP_VER; }catch(e){}
+const APP_VER = "1.2.2"; try{ document.getElementById("appver").textContent="v"+APP_VER; }catch(e){}
 try{ document.getElementById("byl").onclick=ev=>{ if(tg && tg.openTelegramLink){ ev.preventDefault(); tg.openTelegramLink("https://t.me/n_lysiuk"); } }; }catch(e){}
 (async function selfUpdate(){
   try{
