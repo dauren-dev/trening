@@ -304,7 +304,7 @@ ul.rules li{margin:5px 0;font-size:15px}
 /* ================= Мова (як у Telegram: uk, ru, pl, інакше en) ================= */
 const tg = window.Telegram && window.Telegram.WebApp;
 // мова: остання явно обрана (у боті через /lang — приходить у посиланні, або тут у застосунку), інакше мова Telegram
-const LANGS = [["uk","🇺🇦 Українська"],["pl","🇵🇱 Polski"],["en","🇬🇧 English"],["de","🇩🇪 Deutsch"],["fr","🇫🇷 Français"],["es","🇪🇸 Español"],["it","🇮🇹 Italiano"],["pt","🇵🇹 Português"],["ru","Русский"]];
+const LANGS = [["uk","🇺🇦 Українська"],["pl","🇵🇱 Polski"],["en","🇬🇧 English"],["de","🇩🇪 Deutsch"],["fr","🇫🇷 Français"],["es","🇪🇸 Español"],["it","🇮🇹 Italiano"],["pt","🇵🇹 Português"],["ru","🏳️ Русский"]];
 /* ================= Колір застосунку ================= */
 const THEMES = {   // [основний, світліший, ніжний фон]
   blue:["#1f4fd1","#3a66e0","#e6edfc"], graphite:["#22262e","#3b414d","#e7e9ed"], green:["#0f8a5f","#18a874","#e0f4ec"],
@@ -1059,7 +1059,7 @@ function pickHTML(){
       <button class="donebtn ${cur?"is":""}" data-prog="${p}">${cur?PG.cur:(a?PG.cont:PG.go)}</button></div>`;
   });
   if(canHome) h += `<button class="homelink" data-home="1">${I.homeBtn}</button>`;
-  h += `<div class="setrow"><button class="homelink langlink" data-langs="1">🌐 ${LANGS.find(x=>x[0]===LANG)[1].replace(/^[\u{1F1E6}-\u{1F1FF}]{2}\s/u,"")} ▾</button>`;
+  h += `<div class="setrow"><button class="homelink langlink" data-langs="1">🌐 ${LANGS.find(x=>x[0]===LANG)[1].replace(/^[^\p{L}]+\s*/u,"")} ▾</button>`;
   h += `<button class="homelink langlink" data-themes="1"><i class="thdot"></i> ${(THEME_N[LANG]||THEME_N.en)[THEME]} ▾</button></div>`;
   return h;
 }
@@ -1145,7 +1145,9 @@ function openLangs(){
     store.set("t_lang", b.dataset.l); flush();
     // та сама адреса з #… телефон не перезавантажує — додаємо мітку часу
     const u=new URL(location.href); u.searchParams.delete("lang"); u.searchParams.set("r", Date.now());
-    setTimeout(()=>location.replace(u.toString()), 150); });
+    // та сама мова — і в боті: бот отримає /start lang_xx і перемкнеться
+    if(tg && tg.openTelegramLink && tg.initData && b.dataset.l!==LANG){ try{ tg.openTelegramLink("https://t.me/"+BOT+"?start=lang_"+b.dataset.l); }catch(e){} }
+    setTimeout(()=>location.replace(u.toString()), 400); });
 }
 function removeExtra(xi){
   const id=S.active, [,d]=S.sel[id], X=D(id), L=(X.extra||{})[d]; if(!L||!L[xi]) return;
@@ -2156,7 +2158,7 @@ $("#tMsg").textContent=I.tIdle; $("#tGo").textContent=I.start;
 
 /* ================= Самооновлення ================= */
 // Telegram тримає сторінку в кеші; якщо на GitHub є новіша версія — перезавантажуємось на неї один раз
-const APP_VER = "2026-12-20i";
+const APP_VER = "2026-12-20j";
 (async function selfUpdate(){
   try{
     const r = await fetch(location.pathname + "?ver=" + Date.now(), {cache:"no-store"});
