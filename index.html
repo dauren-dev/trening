@@ -2141,7 +2141,7 @@ let T = {end:0, iv:null};
 function fmt(s){ s=Math.max(0,Math.ceil(s)); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); }
 function tick(){
   const left=(T.end-Date.now())/1000;
-  if(left<=0){ stopTimer(true); return; }
+  if(left<=0){ T.late = left < -3; stopTimer(true); return; }
   $("#tTime").textContent=fmt(left);
   $("#tBar").style.width=Math.max(0,Math.min(100,left/T.total*100))+"%";
 }
@@ -2158,43 +2158,28 @@ const SND_T = L10({
 });
 let SND = (()=>{ try{ return localStorage.getItem("titan_snd"); }catch(e){ return null; } })();   // "1" / "0" / null — ще не питали
 let sndAsked = false;
-// звук — це звичайний аудіофайл (WAV), згенерований тут: так iPhone грає його і з вимкненим дзвінком (у навушниках)
-const BEEP = (()=>{ try{
-  const rate=22050, parts=[[880,.13],[0,.09],[880,.13],[0,.09],[1320,.38]], n=parts.reduce((a,p)=>a+Math.round(p[1]*rate),0);
-  const buf=new DataView(new ArrayBuffer(44+n*2)), w=(o,str)=>[...str].forEach((c,i)=>buf.setUint8(o+i,c.charCodeAt(0)));
-  w(0,"RIFF"); buf.setUint32(4,36+n*2,true); w(8,"WAVEfmt "); buf.setUint32(16,16,true); buf.setUint16(20,1,true); buf.setUint16(22,1,true);
-  buf.setUint32(24,rate,true); buf.setUint32(28,rate*2,true); buf.setUint16(32,2,true); buf.setUint16(34,16,true); w(36,"data"); buf.setUint32(40,n*2,true);
-  let i=0; for(const [f,d] of parts){ const m=Math.round(d*rate); for(let k=0;k<m;k++,i++){ const env=Math.min(1,k/220,(m-k)/220); buf.setInt16(44+i*2, f? Math.sin(2*Math.PI*f*k/rate)*env*0.6*32767 : 0, true); } }
-  const a=new Audio(URL.createObjectURL(new Blob([buf],{type:"audio/wav"}))); a.preload="auto"; return a;
-} catch(e){ return null; } })();   // звук не вийшов — застосунок працює далі без нього
-let beepReady=false;
-// Перерва цілим аудіо: тиша на всю довжину відпочинку, а в кінці «пі-пі-піі».
-// Звук грає сам (як музика), тож сигнал пролунає вчасно, навіть коли застосунок згорнутий.
-let RA=null, RAurl=null;
-function restWav(sec){
-  const rate=8000, tail=[[880,.13],[0,.09],[880,.13],[0,.09],[1320,.38]];
-  const lead=Math.max(0,Math.round(sec*rate)), n=lead+tail.reduce((a,p)=>a+Math.round(p[1]*rate),0);
-  const b=new Uint8Array(44+n); b.fill(128,44);   // 8-біт: 128 = тиша
-  const dv=new DataView(b.buffer), w=(o,str)=>[...str].forEach((c,i)=>b[o+i]=c.charCodeAt(0));
-  w(0,"RIFF"); dv.setUint32(4,36+n,true); w(8,"WAVEfmt "); dv.setUint32(16,16,true); dv.setUint16(20,1,true); dv.setUint16(22,1,true);
-  dv.setUint32(24,rate,true); dv.setUint32(28,rate,true); dv.setUint16(32,1,true); dv.setUint16(34,8,true); w(36,"data"); dv.setUint32(40,n,true);
-  let i=lead; for(const [f,d] of tail){ const m=Math.round(d*rate); for(let k=0;k<m;k++,i++){ const env=Math.min(1,k/80,(m-k)/80); if(f) b[44+i]=128+Math.round(Math.sin(2*Math.PI*f*k/rate)*env*90); } }
-  return URL.createObjectURL(new Blob([b],{type:"audio/wav"}));
+// Сигнал через Web Audio у режимі «ambient»: звучить ПОВЕРХ музики й не ставить її на паузу.
+// Платимо за це тим, що в згорнутому застосунку звуку немає (телефон заморожує сторінку).
+let AC=null;
+function ac(){
+  if(!AC){ try{ if(navigator.audioSession) navigator.audioSession.type="ambient"; }catch(e){}
+    try{ const C=window.AudioContext||window.webkitAudioContext; if(C) AC=new C(); }catch(e){} }
+  return AC;
 }
-function stopRest(){ if(RA){ try{ RA.pause(); }catch(e){} RA=null; } if(RAurl){ URL.revokeObjectURL(RAurl); RAurl=null; } T.aud=false; }
-function playRest(left){   // викликати з дотику (старт таймера, +30, увімкнення 🔔)
-  stopRest(); if(SND!=="1" || !(left>0)) return;
-  try{ RAurl=restWav(left); RA=new Audio(RAurl); RA.play().then(()=>{ T.aud=true; }).catch(()=>{ T.aud=false; }); }catch(e){ T.aud=false; }
+function unlockBeep(){ if(SND!=="1") return; const c=ac(); if(c && c.state!=="running") c.resume().catch(()=>{}); }   // викликати з дотику
+function playBeep(){
+  if(SND!=="1" || document.hidden) return;
+  const c=ac(); if(!c) return; if(c.state!=="running") c.resume().catch(()=>{});
+  try{ const t0=c.currentTime+0.05;
+    [[880,0,.13],[880,.22,.13],[1320,.44,.38]].forEach(([f,s,d])=>{
+      const o=c.createOscillator(), g=c.createGain(); o.type="sine"; o.frequency.value=f;
+      g.gain.setValueAtTime(0,t0+s); g.gain.linearRampToValueAtTime(.4,t0+s+.012); g.gain.setValueAtTime(.4,t0+s+d-.025); g.gain.linearRampToValueAtTime(0,t0+s+d);
+      o.connect(g); g.connect(c.destination); o.start(t0+s); o.stop(t0+s+d+.02); });
+  }catch(e){}
 }
-function unlockBeep(){   // викликати під час дотику — інакше телефон не дасть грати звук пізніше
-  if(SND!=="1" || beepReady || !BEEP) return;
-  try{ BEEP.muted=true; const p=BEEP.play(); (p&&p.then?p:Promise.resolve()).then(()=>{ BEEP.pause(); BEEP.currentTime=0; BEEP.muted=false; beepReady=true; }).catch(()=>{ BEEP.muted=false; }); }catch(e){}
-}
-function playBeep(){ if(SND!=="1" || !BEEP) return; try{ BEEP.muted=false; BEEP.currentTime=0; BEEP.play().catch(()=>{}); }catch(e){} }
 function setSnd(v){
   SND=v; try{ localStorage.setItem("titan_snd",v); }catch(e){} store.set("t_snd",v); paintSnd();
-  if(v==="1"){ beepReady=false; unlockBeep(); if(T.iv) playRest((T.end-Date.now())/1000); else playBeep(); }   // перевірка звуку / підхопити поточну перерву
-  else stopRest();
+  if(v==="1"){ unlockBeep(); playBeep(); }   // одразу коротка перевірка звуку
 }
 function paintSnd(){ const b=$("#tSnd"); if(!b) return; b.textContent=SND==="1"?"🔔":"🔕"; b.classList.toggle("on",SND==="1"); }
 function askSnd(){
@@ -2206,7 +2191,7 @@ function askSnd(){
 }
 
 function startTimer(sec){
-  unlockBeep(); playRest(sec);
+  unlockBeep();
   if(SND===null && !sndAsked) setTimeout(askSnd, 350);
   T.end = Date.now()+sec*1000; T.total=sec; clearInterval(T.iv); T.iv=setInterval(tick,250); tick();
   $("#tTime").className="t run"; $("#tGo").textContent=I.stop; $("#tGo").classList.add("stop");
@@ -2218,19 +2203,19 @@ function stopTimer(finished){
   $("#tTime").textContent="0:00"; $("#tBar").style.width="0";
   if(finished){ $("#tTime").className="t end"; $("#tMsg").textContent=I.tEnd;
     haptic("ok"); try{ navigator.vibrate && navigator.vibrate([200,100,200]); }catch(e){}
-    if(!T.aud) playBeep();   // аудіо перерви саме пискне в кінці; окремий сигнал — лише якщо воно не грало
-    T.aud=false; RA=null; }
-  else { $("#tTime").className="t"; $("#tMsg").textContent=I.tIdle; stopRest(); }
+    if(!T.late) playBeep();   // повернувся вже після кінця — не пищимо запізно
+    T.late=false; }
+  else { $("#tTime").className="t"; $("#tMsg").textContent=I.tIdle; }
 }
 $("#tGo").onclick=()=>{ if(T.iv) stopTimer(false); else { const sel=S.sel[S.active]||[1,1]; startTimer(PR(S.active).rest(sel[0])); } };
 $("#tSnd").onclick=()=>{ haptic("light"); setSnd(SND==="1"?"0":"1"); };
 paintSnd();
-$("#tPlus").onclick=()=>{ if(T.iv){ T.end+=30000; T.total=Math.max(T.total,(T.end-Date.now())/1000); tick(); playRest((T.end-Date.now())/1000); } else startTimer(30); };
+$("#tPlus").onclick=()=>{ if(T.iv){ T.end+=30000; T.total=Math.max(T.total,(T.end-Date.now())/1000); tick(); } else startTimer(30); };
 $("#tMsg").textContent=I.tIdle; $("#tGo").textContent=I.start;
 
 /* ================= Самооновлення ================= */
 // Telegram тримає сторінку в кеші; якщо на GitHub є новіша версія — перезавантажуємось на неї один раз
-const APP_VER = "2026-12-20m";
+const APP_VER = "2026-12-20n";
 (async function selfUpdate(){
   try{
     const r = await fetch(location.pathname + "?ver=" + Date.now(), {cache:"no-store"});
