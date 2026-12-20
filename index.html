@@ -304,7 +304,7 @@ ul.rules li{margin:5px 0;font-size:15px}
 /* ================= Мова (як у Telegram: uk, ru, pl, інакше en) ================= */
 const tg = window.Telegram && window.Telegram.WebApp;
 // мова: остання явно обрана (у боті через /lang — приходить у посиланні, або тут у застосунку), інакше мова Telegram
-const LANGS = [["uk","🇺🇦 Українська"],["pl","🇵🇱 Polski"],["en","🇬🇧 English"],["de","🇩🇪 Deutsch"],["fr","🇫🇷 Français"],["es","🇪🇸 Español"],["it","🇮🇹 Italiano"],["pt","🇵🇹 Português"],["ru","🏳️ Русский"]];
+const LANGS = [["uk","🇺🇦 Українська"],["pl","🇵🇱 Polski"],["en","🇬🇧 English"],["de","🇩🇪 Deutsch"],["fr","🇫🇷 Français"],["es","🇪🇸 Español"],["it","🇮🇹 Italiano"],["pt","🇵🇹 Português"]];   // російської немає
 /* ================= Колір застосунку ================= */
 const THEMES = {   // [основний, світліший, ніжний фон]
   blue:["#1f4fd1","#3a66e0","#e6edfc"], graphite:["#22262e","#3b414d","#e7e9ed"], green:["#0f8a5f","#18a874","#e0f4ec"],
@@ -347,7 +347,7 @@ const LANG = (() => {
   if(ok(saved)){ LANG_SRC="saved"; return saved; }
   if(ok(q)){ LANG_SRC="url"; return q; }
   const c = ((tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code) || navigator.language || "en").slice(0,2).toLowerCase();
-  return ok(c) ? c : "en";
+  return ok(c) ? c : (c==="ru" ? "uk" : "en");   // російська → українська
 })();
 const L10 = o => o[LANG] || o.en;   // немає перекладу — англійська
 document.documentElement.lang = LANG;
@@ -2158,7 +2158,7 @@ $("#tMsg").textContent=I.tIdle; $("#tGo").textContent=I.start;
 
 /* ================= Самооновлення ================= */
 // Telegram тримає сторінку в кеші; якщо на GitHub є новіша версія — перезавантажуємось на неї один раз
-const APP_VER = "2026-12-20j";
+const APP_VER = "2026-12-20k";
 (async function selfUpdate(){
   try{
     const r = await fetch(location.pathname + "?ver=" + Date.now(), {cache:"no-store"});
