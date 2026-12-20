@@ -90,6 +90,8 @@ header{background:var(--blue);color:#fff;padding:calc(12px + var(--top-safe)) 16
 .addex{width:100%;border:2px dashed var(--line);border-radius:14px;padding:13px;font-weight:600;color:var(--blue);margin:2px 0 10px}
 #sheet .card2.exs{text-align:left;max-height:calc(86vh - var(--top-safe));display:flex;flex-direction:column}
 .exa{display:flex;flex-wrap:wrap;gap:6px}
+.exa{position:relative;padding-right:40px}
+.exa .exfb{position:absolute;right:0;top:0;padding:5px 9px}
 .exa .exi{display:inline-flex;align-items:center;gap:6px}
 .exa .exi b{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:50%;background:var(--blue);color:#fff;font:italic 700 12px Georgia,serif}
 #sheet .card2.how{max-height:calc(90vh - var(--top-safe));overflow-y:auto}
@@ -191,6 +193,7 @@ header{background:var(--blue);color:#fff;padding:calc(12px + var(--top-safe)) 16
 .tabs button.on{background:#fff;color:var(--blue)}
 
 main{padding:16px 16px 12px;max-width:640px;margin:0 auto}
+.byline a{color:var(--blue);text-decoration:none;letter-spacing:.02em}
 .byline{text-align:center;color:var(--muted);font-family:Manrope,sans-serif;font-size:12px;font-weight:600;letter-spacing:.08em;opacity:.75;padding:6px 0 116px}
 
 /* weeks + days */
@@ -327,7 +330,7 @@ ul.rules li{margin:5px 0;font-size:15px}
   </div>
 </header>
 <main id="main"><div class="loading">…</div></main>
-<div class="byline">by Nazar · <span id="appver"></span></div>
+<div class="byline">made by <a id="byl" href="https://t.me/n_lysiuk">@n_lysiuk</a> · <span id="appver"></span></div>
 <div class="timer">
   <div class="tbar"><i id="tBar"></i></div>
   <div class="t" id="tTime">0:00</div>
@@ -2448,7 +2451,7 @@ function trainHTML(){
       <div class="top"><div><p class="title">${esc(exName(e.name))}</p>
       <div class="scheme">${e.sets} ${plural(e.sets,I.sets)} × ${e.reps} ${e.unit?PG[e.unit==="s"?"sec":"min"]:plural(e.reps,I.reps)}</div>
       ${e.orig?`<div class="was">${PX.was}: ${esc(exName(e.orig))}</div>`:""}
-      <div class="exa">${HOWI[e.name]!=null?`<button class="exi" data-how="${i}"><b>i</b>${HOWL.i}</button>`:""}${e.extra?`<button data-rm="${e.xi}">${PX.rm}</button>`:`<button data-swap="${i}">${PX.swap}</button>`}</div>
+      <div class="exa"><button class="exfb" data-fb="${i}" aria-label="${FBL.b}">💬</button>${HOWI[e.name]!=null?`<button class="exi" data-how="${i}"><b>i</b>${HOWL.i}</button>`:""}${e.extra?`<button data-rm="${e.xi}">${PX.rm}</button>`:`<button data-swap="${i}">${PX.swap}</button>`}</div>
       </div>`;
     if(e.unit || e.lad){ /* час або сходинка калістеніки — без ваги */ }
     else if(base!=null){
@@ -2635,6 +2638,24 @@ function showBadge(k){
   requestAnimationFrame(()=>el.classList.add("show")); haptic("light");
 }
 const BOT = "Titan_trening_bot";
+// відгук до вправи: помилка, зміна, ідея → бот передає автору (у start-параметрі лише коди, без тексту)
+const FBL = L10({
+ uk:{b:"Помилка чи ідея", h:"💬 Помилка чи ідея?", p:"Знайшов помилку у вправі «{n}» або маєш пропозицію? Відкриється чат із ботом — напиши, надиктуй голосове чи надішли скріншот. Повідомлення отримає автор застосунку.", go:"✍️ Написати"},
+ pl:{b:"Błąd lub pomysł", h:"💬 Błąd lub pomysł?", p:"Znalazłeś błąd w ćwiczeniu „{n}” albo masz propozycję? Otworzy się czat z botem — napisz, nagraj wiadomość głosową lub wyślij zrzut ekranu. Wiadomość dostanie autor aplikacji.", go:"✍️ Napisz"},
+ en:{b:"Bug or idea", h:"💬 Bug or idea?", p:"Found a mistake in “{n}” or have a suggestion? A chat with the bot will open — type it, send a voice message or a screenshot. The app's author will get it.", go:"✍️ Write"},
+ de:{b:"Fehler oder Idee", h:"💬 Fehler oder Idee?", p:"Einen Fehler bei „{n}“ gefunden oder einen Vorschlag? Der Chat mit dem Bot öffnet sich — schreib, schick eine Sprachnachricht oder einen Screenshot. Der Autor der App bekommt es.", go:"✍️ Schreiben"},
+ fr:{b:"Bug ou idée", h:"💬 Bug ou idée ?", p:"Une erreur dans « {n} » ou une suggestion ? Le chat avec le bot va s’ouvrir — écris, envoie un vocal ou une capture d’écran. L’auteur de l’app le recevra.", go:"✍️ Écrire"},
+ es:{b:"Error o idea", h:"💬 ¿Error o idea?", p:"¿Has encontrado un error en «{n}» o tienes una sugerencia? Se abrirá el chat con el bot: escribe, envía un audio o una captura. Lo recibirá el autor de la app.", go:"✍️ Escribir"},
+ it:{b:"Errore o idea", h:"💬 Errore o idea?", p:"Hai trovato un errore in «{n}» o hai un suggerimento? Si aprirà la chat con il bot: scrivi, manda un vocale o uno screenshot. Lo riceverà l’autore dell’app.", go:"✍️ Scrivi"},
+ pt:{b:"Erro ou ideia", h:"💬 Erro ou ideia?", p:"Encontraste um erro em «{n}» ou tens uma sugestão? Vai abrir o chat com o bot: escreve, envia uma mensagem de voz ou uma captura de ecrã. O autor da app vai recebê-la.", go:"✍️ Escrever"}});
+function openFb(i){
+  const id=S.active, [wk,d]=S.sel[id], e=wo(id,wk,d)[i]; if(!e) return;
+  const j=HOWI[e.name], code=`fb_${progOf(id)}_${wk}_${d}_${j==null?"x":j}`;
+  const el=sheet(`<h3>${FBL.h}</h3><p class="exsub">${esc(fill(FBL.p,{n:exName(e.name)}))}</p>
+    <button class="ok fbgo">${FBL.go}</button><button class="ok excancel">${PX.cancel}</button>`);
+  el.querySelector(".fbgo").onclick=()=>{ haptic("light"); const url="https://t.me/"+BOT+"?start="+code; flush();
+    if(tg && tg.openTelegramLink) tg.openTelegramLink(url); else window.open(url,"_blank"); };
+}
 function openBot(param){
   haptic("light");
   const url = "https://t.me/" + BOT + "?start=" + encodeURIComponent(param);
@@ -2690,6 +2711,7 @@ document.addEventListener("click", ev=>{
     save(id); render(); return; }
   if(t.dataset.sndh){ haptic("light"); unlockBeep(); setSnd(SND==="1"?"0":"1"); return; }
   if(t.dataset.home){ haptic(); try{ tg.addToHomeScreen(); }catch(e){} return; }
+  if(t.dataset.fb!=null){ haptic("light"); openFb(+t.dataset.fb); return; }
   if(t.dataset.how!=null){ haptic("light"); openHow(+t.dataset.how); return; }
   if(t.dataset.swap!=null){ openSwap(+t.dataset.swap); return; }
   if(t.dataset.add){ openAdd(); return; }
@@ -2841,11 +2863,14 @@ $("#tMsg").textContent=I.tIdle; $("#tGo").textContent=I.start;
 
 /* ================= Самооновлення ================= */
 // Telegram тримає сторінку в кеші; якщо на GitHub є новіша версія — перезавантажуємось на неї один раз
-const APP_VER = "1.1.1"; try{ document.getElementById("appver").textContent="v"+APP_VER; }catch(e){}
+const APP_VER = "1.1.3"; try{ document.getElementById("appver").textContent="v"+APP_VER; }catch(e){}
+try{ document.getElementById("byl").onclick=ev=>{ if(tg && tg.openTelegramLink){ ev.preventDefault(); tg.openTelegramLink("https://t.me/n_lysiuk"); } }; }catch(e){}
 (async function selfUpdate(){
   try{
-    const r = await fetch(location.pathname + "?ver=" + Date.now(), {cache:"no-store"});
-    const m = (await r.text()).match(/APP_VER = "([^"]+)"/);
+    // лише кінець файла (~16 КБ замість усієї сторінки): номер версії записано близько до кінця
+    const url = location.pathname + "?ver=" + Date.now();
+    let m = (await (await fetch(url, {cache:"no-store", headers:{Range:"bytes=-16000"}})).text()).match(/APP_VER = "([^"]+)"/);
+    if(!m) m = (await (await fetch(url + "1", {cache:"no-store"})).text()).match(/APP_VER = "([^"]+)"/);   // запасний шлях
     if(m && m[1] !== APP_VER && sessionStorage.getItem("titan_upd") !== m[1]){
       sessionStorage.setItem("titan_upd", m[1]); flush();
       const u = new URL(location.href); u.searchParams.set("v", m[1]); location.replace(u.toString());
