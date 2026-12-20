@@ -122,10 +122,15 @@ header{background:var(--blue);color:#fff;padding:calc(12px + var(--top-safe)) 16
 #fx .drop{position:absolute;left:68%;top:18%;font-style:normal;font-size:24px;opacity:0}
 #fx.down .drop{animation:drip 1.3s .45s ease-in forwards}
 @keyframes drip{0%{opacity:0;transform:translateY(0) scale(.5)}20%{opacity:1;transform:translateY(4px) scale(1)}100%{opacity:0;transform:translateY(70px) scale(.9)}}
-.bdg .ic.sag{display:inline-block;transform:rotate(35deg) translate(3px,5px);transform-origin:25% 85%}
+.sagsvg{width:1.25em;height:1.25em;display:inline-block;vertical-align:middle;overflow:visible}
+.bdg .ic .sagsvg{width:1.1em;height:1.1em}
+.sagsvg.anim .bi{transform-box:fill-box;transform-origin:50% 0;animation:biSag 2.4s ease-in-out infinite}
+.sagsvg.anim .fa{transform-box:view-box;transform-origin:62px 32px;animation:faSway 2.4s ease-in-out infinite}
+.sagsvg.anim .sw{animation:swDrip 2.4s ease-in infinite}
+@keyframes biSag{0%,100%{transform:scaleY(.75)}45%{transform:scaleY(1.25)}60%{transform:scaleY(1.12)}75%{transform:scaleY(1.28)}}
+@keyframes faSway{0%,100%{transform:rotate(-14deg)}45%{transform:rotate(4deg)}60%{transform:rotate(-1deg)}75%{transform:rotate(5deg)}}
+@keyframes swDrip{0%,30%{opacity:0;transform:translateY(0)}45%{opacity:1}100%{opacity:0;transform:translateY(34px)}}
 .bdg .ic.wob{display:inline-block;animation:wob 1.6s ease-in-out infinite}
-.sagA{transform-origin:25% 85%;animation:sagLoop 2.6s ease-in-out infinite}
-@keyframes sagLoop{0%,100%{transform:rotate(0)}40%{transform:rotate(38deg) translate(3px,8px) scaleY(.92)}55%{transform:rotate(30deg) translate(2px,6px)}70%{transform:rotate(40deg) translate(3px,9px) scaleY(.9)}}
 .wobA,.bdg .ic.wob{animation:wob 1.4s ease-in-out infinite}
 @keyframes wob{0%,100%{transform:scale(1,1)}25%{transform:scale(1.08,.92)}50%{transform:scale(.94,1.06)}75%{transform:scale(1.04,.96)}}
 #toast{position:fixed;left:50%;top:calc(14px + var(--top-safe));transform:translate(-50%,-140%);transition:transform .35s;z-index:50;background:#fff;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.18);padding:12px 16px;display:flex;gap:12px;align-items:center;max-width:92vw;width:max-content}
@@ -834,6 +839,84 @@ function funStats(id){   // скільки разів людина вписал�
   }
   return {low, ego, swaps:Object.keys(D(id).swap||{}).length, extras:Object.values(D(id).extra||{}).reduce((a,l)=>a+l.length,0)};
 }
+/* ================= Нагороди окремих програм ================= */
+const PB_PROG = {t2:"titan2", st:"start", ms:"mass", ct:"cut", hm:"home"};
+const PB = {
+uk:{aw:{t2_heavy:["Важкий метал","4 силові тижні 5×3"],t2_test:["День рекордів","Тиждень-тест 3×2"],t2_pull:["Гравітація програє","20 підходів підтягувань з вагою"],
+      st_tech:["Відмінник техніки","Тижні 1–4 повністю"],st_plank:["Дерев’яний","20 підходів планки"],st_lunge:["Крок за кроком","15 підходів випадів"],
+      ms_deload:["Розумний відпочинок","Розвантажувальний тиждень"],ms_calves:["Литки-кавуни","30 підходів на литки"],ms_arms:["Рукава тріщать","40 підходів на руки"],
+      ct_cardio:["Кардіо-машина","60 хв кардіо"],ct_burpee:["Король берпі","100 берпі"],ct_fast:["Без перерв","Тиждень з відпочинком 45 с"],
+      hm_push:["Віджимайло","200 віджимань"],hm_plank:["Залізний прес","10 хв у планці"],hm_goblet:["Келих сили","20 підходів гоблет-присіду"]},
+  how:{t2_heavy:"Заверши повністю всі 4 силові тижні (1, 3, 5, 7) з підходами 5×3.",t2_test:"Заверши тиждень 8 — тест рекордів 3×2. Найважчі ваги за всю програму!",t2_pull:"Відміть 20 підходів підтягувань з обтяженням. Земля тягне вниз, а ти — вгору.",
+      st_tech:"Заверши всі тренування тижнів 1–4. Спершу техніка — потім вага.",st_plank:"Відміть 20 підходів планки. Стоїш рівно, як дошка 🪵",st_lunge:"Відміть 15 підходів випадів з гантелями.",
+      ms_deload:"Заверши розвантажувальний тиждень (4 або 8). Мʼязи ростуть на відпочинку!",ms_calves:"Відміть 30 підходів підйомів на носки. Литки — найупертіші мʼязи 🍉",ms_arms:"Відміть 40 підходів на руки: біцепс, молотки, розгинання на блоці.",
+      ct_cardio:"Набери 60 хвилин кардіо: інтервали й ходьба під нахилом.",ct_burpee:"Зроби 100 берпі. Так, усі сто 🐸",ct_fast:"Заверши тиждень 5 або 6, де відпочинок лише 45 секунд.",
+      hm_push:"Набери 200 віджимань (звичайні й вузьким хватом).",hm_plank:"Простій у планці загалом 10 хвилин.",hm_goblet:"Відміть 20 підходів гоблет-присіду."}},
+ru:{aw:{t2_heavy:["Тяжёлый металл","4 силовые недели 5×3"],t2_test:["День рекордов","Неделя-тест 3×2"],t2_pull:["Гравитация проиграла","20 подходов подтягиваний с весом"],
+      st_tech:["Отличник техники","Недели 1–4 полностью"],st_plank:["Деревянный","20 подходов планки"],st_lunge:["Шаг за шагом","15 подходов выпадов"],
+      ms_deload:["Умный отдых","Разгрузочная неделя"],ms_calves:["Икры-арбузы","30 подходов на икры"],ms_arms:["Рукава трещат","40 подходов на руки"],
+      ct_cardio:["Кардио-машина","60 мин кардио"],ct_burpee:["Король бёрпи","100 бёрпи"],ct_fast:["Без пауз","Неделя с отдыхом 45 с"],
+      hm_push:["Отжиматель","200 отжиманий"],hm_plank:["Железный пресс","10 мин в планке"],hm_goblet:["Кубок силы","20 подходов гоблет-приседа"]},
+  how:{t2_heavy:"Заверши полностью все 4 силовые недели (1, 3, 5, 7) с подходами 5×3.",t2_test:"Заверши неделю 8 — тест рекордов 3×2. Самые тяжёлые веса за всю программу!",t2_pull:"Отметь 20 подходов подтягиваний с отягощением. Земля тянет вниз, а ты — вверх.",
+      st_tech:"Заверши все тренировки недель 1–4. Сначала техника — потом вес.",st_plank:"Отметь 20 подходов планки. Стоишь ровно, как доска 🪵",st_lunge:"Отметь 15 подходов выпадов с гантелями.",
+      ms_deload:"Заверши разгрузочную неделю (4 или 8). Мышцы растут на отдыхе!",ms_calves:"Отметь 30 подходов подъёмов на носки. Икры — самые упрямые мышцы 🍉",ms_arms:"Отметь 40 подходов на руки: бицепс, молотки, разгибания на блоке.",
+      ct_cardio:"Набери 60 минут кардио: интервалы и ходьба под наклоном.",ct_burpee:"Сделай 100 бёрпи. Да, все сто 🐸",ct_fast:"Заверши неделю 5 или 6, где отдых всего 45 секунд.",
+      hm_push:"Набери 200 отжиманий (обычные и узким хватом).",hm_plank:"Простой в планке в сумме 10 минут.",hm_goblet:"Отметь 20 подходов гоблет-приседа."}},
+pl:{aw:{t2_heavy:["Ciężki metal","4 tygodnie siłowe 5×3"],t2_test:["Dzień rekordów","Tydzień testowy 3×2"],t2_pull:["Grawitacja przegrywa","20 serii podciągań z obciążeniem"],
+      st_tech:["Prymus techniki","Tygodnie 1–4 w całości"],st_plank:["Drewniany","20 serii deski"],st_lunge:["Krok po kroku","15 serii wykroków"],
+      ms_deload:["Mądry odpoczynek","Tydzień odciążenia"],ms_calves:["Łydki-arbuzy","30 serii na łydki"],ms_arms:["Rękawy pękają","40 serii na ramiona"],
+      ct_cardio:["Maszyna cardio","60 min cardio"],ct_burpee:["Król burpees","100 burpees"],ct_fast:["Bez przerw","Tydzień z przerwą 45 s"],
+      hm_push:["Pompkowicz","200 pompek"],hm_plank:["Żelazny brzuch","10 min w desce"],hm_goblet:["Puchar siły","20 serii przysiadu goblet"]},
+  how:{t2_heavy:"Ukończ w całości wszystkie 4 tygodnie siłowe (1, 3, 5, 7) z seriami 5×3.",t2_test:"Ukończ tydzień 8 — test rekordów 3×2. Najcięższe ciężary w całym programie!",t2_pull:"Odhacz 20 serii podciągań z obciążeniem. Ziemia ciągnie w dół, a ty w górę.",
+      st_tech:"Ukończ wszystkie treningi tygodni 1–4. Najpierw technika, potem ciężar.",st_plank:"Odhacz 20 serii deski. Prosto jak deska 🪵",st_lunge:"Odhacz 15 serii wykroków z hantlami.",
+      ms_deload:"Ukończ tydzień odciążenia (4 lub 8). Mięśnie rosną podczas odpoczynku!",ms_calves:"Odhacz 30 serii wspięć na palce. Łydki to najbardziej uparte mięśnie 🍉",ms_arms:"Odhacz 40 serii na ramiona: biceps, młotki, prostowanie na wyciągu.",
+      ct_cardio:"Zbierz 60 minut cardio: interwały i marsz pod górę.",ct_burpee:"Zrób 100 burpees. Tak, wszystkie sto 🐸",ct_fast:"Ukończ tydzień 5 lub 6, gdzie przerwa to tylko 45 sekund.",
+      hm_push:"Zbierz 200 pompek (zwykłych i wąskich).",hm_plank:"Wytrzymaj w desce łącznie 10 minut.",hm_goblet:"Odhacz 20 serii przysiadu goblet."}},
+en:{aw:{t2_heavy:["Heavy metal","4 strength weeks of 5×3"],t2_test:["Record day","The 3×2 test week"],t2_pull:["Gravity loses","20 sets of weighted pull-ups"],
+      st_tech:["Form first","Weeks 1–4 complete"],st_plank:["Wooden","20 plank sets"],st_lunge:["Step by step","15 sets of lunges"],
+      ms_deload:["Smart rest","A deload week"],ms_calves:["Melon calves","30 sets of calf raises"],ms_arms:["Sleeves ripping","40 sets for arms"],
+      ct_cardio:["Cardio machine","60 min of cardio"],ct_burpee:["Burpee king","100 burpees"],ct_fast:["No breaks","A week with 45 s rest"],
+      hm_push:["Push-up pro","200 push-ups"],hm_plank:["Iron core","10 min of plank"],hm_goblet:["Cup of power","20 sets of goblet squats"]},
+  how:{t2_heavy:"Finish all 4 strength weeks (1, 3, 5, 7) with 5×3 sets.",t2_test:"Finish week 8, the 3×2 record test. The heaviest weights of the program!",t2_pull:"Tick off 20 sets of weighted pull-ups. Gravity pulls down, you pull up.",
+      st_tech:"Finish every workout of weeks 1–4. Form first, weight later.",st_plank:"Tick off 20 plank sets. Straight as a board 🪵",st_lunge:"Tick off 15 sets of dumbbell lunges.",
+      ms_deload:"Finish a deload week (4 or 8). Muscles grow while you rest!",ms_calves:"Tick off 30 sets of calf raises. Calves are the most stubborn muscles 🍉",ms_arms:"Tick off 40 sets for arms: curls, hammers, cable pushdowns.",
+      ct_cardio:"Collect 60 minutes of cardio: intervals and incline walking.",ct_burpee:"Do 100 burpees. Yes, all hundred 🐸",ct_fast:"Finish week 5 or 6, where rest is only 45 seconds.",
+      hm_push:"Collect 200 push-ups (regular and close-grip).",hm_plank:"Hold the plank for 10 minutes in total.",hm_goblet:"Tick off 20 sets of goblet squats."}}
+}[LANG];
+Object.assign(I.aw, PB.aw); Object.assign(I.awHow, PB.how);
+function progBadges(s){
+  const X=s.ex, S=n=>(X[n]||{}).s||0, R=n=>(X[n]||{}).r||0, W=a=>a.filter(w=>s.full[w]).length;
+  return [
+    ["t2_heavy","🔨",W([1,3,5,7]),4],
+    ["t2_test","🏆",W([8]),1],
+    ["t2_pull","🪝",Math.min(S("Підтягування з обтяженням"),20),20],
+    ["st_tech","🎓",W([1,2,3,4]),4],
+    ["st_plank","🪵",Math.min(S("Планка"),20),20],
+    ["st_lunge","🚶",Math.min(S("Випади з гантелями"),15),15],
+    ["ms_deload","😴",Math.min(W([4,8]),1),1],
+    ["ms_calves","🍉",Math.min(S("Підйоми на носки"),30),30],
+    ["ms_arms","💥",Math.min(S("Гантелі на біцепс")+S("Розгинання рук на блоці")+S("Молотки з гантелями"),40),40],
+    ["ct_cardio","🏃",Math.min(R("Кардіо-інтервали")+R("Ходьба на доріжці під нахилом"),60),60],
+    ["ct_burpee","🐸",Math.min(R("Берпі"),100),100],
+    ["ct_fast","⏱️",Math.min(W([5,6]),1),1],
+    ["hm_push","🙌",Math.min(R("Віджимання")+R("Віджимання вузьким хватом"),200),200],
+    ["hm_plank","🧘",Math.min(Math.floor(R("Планка")/60),10),10],
+    ["hm_goblet","🏺",Math.min(S("Гоблет-присід"),20),20]
+  ];
+}
+
+// намальований «провислий біцепс»: плече горизонтально, біцепс звисає, передпліччя безсило висить
+const sagSVG = anim => `<svg class="sagsvg ${anim?"anim":""}" viewBox="0 0 100 100" aria-hidden="true">
+  <defs><linearGradient id="skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd84d"/><stop offset="1" stop-color="#f4a900"/></linearGradient></defs>
+  <g class="fa"><path d="M58 30 C66 30 70 34 71 42 L75 74 C76 80 66 82 64 76 L56 44 Z" fill="url(#skin)"/>
+    <path d="M62 74 C60 84 62 94 66 95 C68 95 69 90 69 86 C70 92 73 95 75 93 C77 91 76 84 75 78 Z" fill="url(#skin)"/></g>
+  <path d="M2 30 C2 25 6 22 12 22 L62 24 C70 25 72 40 64 42 L12 46 C6 46 2 40 2 30 Z" fill="url(#skin)"/>
+  <path class="bi" d="M14 40 C10 60 20 88 36 88 C52 88 60 60 56 40 Z" fill="url(#skin)"/>
+  <ellipse cx="26" cy="50" rx="6" ry="9" fill="#fff" opacity=".35"/>
+  <g fill="#7a4a00"><circle cx="29" cy="64" r="2.6"/><circle cx="42" cy="64" r="2.6"/></g>
+  <path d="M29 76 Q35.5 70 42 76" stroke="#7a4a00" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  <path class="sw" d="M86 14 q-7 10 0 14 q7 -4 0 -14 Z" fill="#5ab4ff"/>
+</svg>`;
 let fxT=null, fxSum=0, fxPh="";
 function weightFx(d){
   if(!d) return;
@@ -1091,6 +1174,7 @@ function foodHTML(){
 function stats(id){
   const w=weightsOf(id), nw=norm(w);
   let sets=0, days=0, weeks=0, strW=0, volW=0, firstHalf=true, pr=false, prN=0, ton=0;
+  const ex={}, full={};   // по вправах: відмічені підходи (s) і повтори/секунди/хвилини (r); повністю завершені тижні
   const best={};   // найбільша вага з усіма відміченими підходами
   const P=PR(id);
   for(let wk=1;wk<=P.weeks;wk++){
@@ -1101,6 +1185,7 @@ function stats(id){
       if(n===s.length){ days++; wd++; }
       list.forEach((e,i)=>{   // тоннаж: вага × повтори за кожен відмічений підхід (гантелі — дві)
         const done=[...s.substr(off[i],e.sets)].filter(c=>c==="1").length; if(!done) return;
+        const x=ex[e.name]||(ex[e.name]={s:0,r:0}); x.s+=done; x.r+=done*(+e.reps||0);
         if(e.unit) return; const k=effW(id,wk,d,i).kg; if(k) ton+=k*(DB(e.name)?2:1)*e.reps*done; });
       list.forEach((e,i)=>{
         if(!MAIN.has(e.name) || e.kg==null) return;
@@ -1110,18 +1195,19 @@ function stats(id){
         const own=D(id).w[wk+"-"+d+"-"+i]; if(own!=null && own>e.kg){ pr=true; prN++; }
       });
     }
-    if(wd===P.days){ weeks++; if(progOf(id)==='titan') isStr(wk)?strW++:volW++; } else if(wk<=4) firstHalf=false;
+    if(wd===P.days){ full[wk]=true; weeks++; if(progOf(id)==='titan') isStr(wk)?strW++:volW++; } else if(wk<=4) firstHalf=false;
   }
   const start={"Жим лежа":nw.bench,"Присід зі штангою на плечах":nw.squat,"Станова тяга":nw.dead,"Жим штанги стоячи":nw.ohp};
   let gain=0; for(const n in start) if(best[n]&&start[n]) gain=Math.max(gain,best[n]-start[n]);
   const [,allSets]=totalDone(id), fun=funStats(id);
-  return {fun,allSets,sets,days,weeks,strW,volW,firstHalf,pr,prN,gain,ton:Math.round(ton),bench:best["Жим лежа"]||0,squat:best["Присід зі штангою на плечах"]||0,dead:best["Станова тяга"]||0};
+  return {ex,full,fun,allSets,sets,days,weeks,strW,volW,firstHalf,pr,prN,gain,ton:Math.round(ton),bench:best["Жим лежа"]||0,squat:best["Присід зі штангою на плечах"]||0,dead:best["Станова тяга"]||0};
 }
 // [ключ, значок, поточне, ціль]
 function badgeList(id){
   const s=stats(id), titan=progOf(id)==="titan", P=PR(id);
   const ONLY_T=new Set(["str_week","vol_week","half","titan"]);
-  return badgeAll(s,P).filter(b=>(titan ? b[0]!=="finish" : !ONLY_T.has(b[0])) && !(/^sets\d/.test(b[0]) && b[3]>s.allSets));
+  const pk=b=>PB_PROG[(b[0].match(/^(t2|st|ms|ct|hm)_/)||[])[1]];   // нагорода конкретної програми
+  return badgeAll(s,P).filter(b=>(titan ? b[0]!=="finish" : !ONLY_T.has(b[0])) && !(/^sets\d/.test(b[0]) && b[3]>s.allSets) && (!pk(b) || pk(b)===progOf(id)));
 }
 function badgeAll(s,P){
   return [
@@ -1152,7 +1238,8 @@ function badgeAll(s,P){
     ["jelly","🍮",Math.min(s.fun.low,5),5],
     ["ego","🦚",Math.min(s.fun.ego,1),1],
     ["remix","🎛️",Math.min(s.fun.swaps,3),3],
-    ["extra","🍰",Math.min(s.fun.extras,1),1]
+    ["extra","🍰",Math.min(s.fun.extras,1),1],
+    ...progBadges(s)
   ];
 }
 const earned = id => badgeList(id).filter(b=>b[2]>=b[3]).map(b=>b[0]);
@@ -1160,7 +1247,7 @@ function awardsHTML(){
   const L=badgeList(S.active), n=L.filter(b=>b[2]>=b[3]).length;
   return `<div class="sec"><h2>${I.awH} · ${n} / ${L.length}</h2><p class="awhint">${I.awHint}</p><div class="badges">${L.map(([k,ic,c,t])=>{
     const on=c>=t, [name,desc]=I.aw[k];
-    return `<button class="bdg ${on?"on":""}" data-bdg="${k}"><span class="ic ${k==="droop"?"sag":k==="jelly"?"wob":""}">${ic}</span><b>${esc(name)}</b><small>${esc(desc)}</small>${
+    return `<button class="bdg ${on?"on":""}" data-bdg="${k}"><span class="ic ${k==="jelly"?"wob":""}">${k==="droop"?sagSVG(false):ic}</span><b>${esc(name)}</b><small>${esc(desc)}</small>${
       !on && t>1 ? `<div class="pb"><i style="width:${Math.round(c/t*100)}%"></i></div><small>${kg(c)} / ${kg(t)}</small>` : ""}</button>`;
   }).join("")}</div></div>`;
 }
@@ -1169,7 +1256,7 @@ function showBadge(k){
   const [,ic,c,t]=b, on=c>=t, name=I.aw[k][0];
   let el=$("#sheet"); if(!el){ el=document.createElement("div"); el.id="sheet"; document.body.appendChild(el);
     el.addEventListener("click", e=>{ if(e.target===el || e.target.closest(".ok")) el.classList.remove("show"); }); }
-  el.innerHTML=`<div class="card2"><div class="ic ${on?"":"off"}"><span class="${k==="droop"?"sagA":k==="jelly"?"wobA":""}" style="display:inline-block">${ic}</span></div><h3>${esc(name)}</h3>
+  el.innerHTML=`<div class="card2"><div class="ic ${on?"":"off"}">${k==="droop"?sagSVG(true):`<span class="${k==="jelly"?"wobA":""}" style="display:inline-block">${ic}</span>`}</div><h3>${esc(name)}</h3>
     <p>${esc(((progOf(S.active)!=='titan' && PG.awHowG[k]) || I.awHow[k]))}</p>
     ${on ? `<div class="st got">${I.awGot}</div>` : `<div class="st">${I.awProg}: ${kg(c)} / ${kg(t)}</div><div class="pb"><i style="width:${Math.round(c/t*100)}%"></i></div>`}
     <button class="ok">${I.awOk}</button></div>`;
@@ -1191,7 +1278,7 @@ function checkNew(){
   D(id).badges=have.concat(fresh); save(id);
   const L=badgeList(id), b=L.find(x=>x[0]===fresh[fresh.length-1]);
   let el=$("#toast"); if(!el){ el=document.createElement("div"); el.id="toast"; document.body.appendChild(el); }
-  el.innerHTML=`<span class="ic">${b[1]}</span><div><small>${I.awNew}</small><b>${esc(I.aw[b[0]][0])}</b></div>`;
+  el.innerHTML=`<span class="ic">${b[0]==="droop"?sagSVG(false):b[1]}</span><div><small>${I.awNew}</small><b>${esc(I.aw[b[0]][0])}</b></div>`;
   el.onclick=()=>{ el.classList.remove("show"); S.tab="awards"; render(); window.scrollTo(0,0); };
   requestAnimationFrame(()=>el.classList.add("show"));
   haptic("ok"); try{ navigator.vibrate && navigator.vibrate([60,40,120]); }catch(e){}
@@ -1286,7 +1373,7 @@ $("#tMsg").textContent=I.tIdle; $("#tGo").textContent=I.start;
 
 /* ================= Самооновлення ================= */
 // Telegram тримає сторінку в кеші; якщо на GitHub є новіша версія — перезавантажуємось на неї один раз
-const APP_VER = "2026-12-20b";
+const APP_VER = "2026-12-20d";
 (async function selfUpdate(){
   try{
     const r = await fetch(location.pathname + "?ver=" + Date.now(), {cache:"no-store"});
