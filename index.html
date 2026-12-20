@@ -87,7 +87,9 @@ header{background:var(--blue);color:#fff;padding:calc(12px + var(--top-safe)) 16
 .exa button{font-size:13px;font-weight:600;color:var(--blue);background:var(--blue-soft);border-radius:999px;padding:5px 11px}
 .addex{width:100%;border:2px dashed var(--line);border-radius:14px;padding:13px;font-weight:600;color:var(--blue);margin:2px 0 10px}
 #sheet .card2.exs{text-align:left;max-height:calc(86vh - var(--top-safe));display:flex;flex-direction:column}
-.exi{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-left:6px;vertical-align:2px;border-radius:50%;background:var(--blue-soft);color:var(--blue);font:italic 700 14px Georgia,serif;padding:0}
+.exa{display:flex;flex-wrap:wrap;gap:6px}
+.exa .exi{display:inline-flex;align-items:center;gap:6px}
+.exa .exi b{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:50%;background:var(--blue);color:#fff;font:italic 700 12px Georgia,serif}
 #sheet .card2.how{max-height:calc(90vh - var(--top-safe));overflow-y:auto}
 #sheet .howfig{background:#f3f5f8;border-radius:16px;margin:10px 0 8px}
 #sheet .howfig svg{display:block;width:100%;max-height:34vh}
@@ -171,10 +173,10 @@ header{background:var(--blue);color:#fff;padding:calc(12px + var(--top-safe)) 16
 .setrow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .setrow .homelink{width:auto;flex:0 1 auto}
 .thdot{display:inline-block;width:12px;height:12px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--blue-2));vertical-align:-1px}
-.thgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0 14px}
+.thgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:6px 0 14px;overflow-y:auto;min-height:0}
 .thsw{font:inherit;border:0;background:var(--chip);border-radius:16px;padding:12px 6px 10px;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:7px}
 .thsw i{width:38px;height:38px;border-radius:50%;box-shadow:inset 0 0 0 3px rgba(255,255,255,.35)}
-.thsw span{font-size:13px;font-weight:600}
+.thsw span{font-size:11.5px;font-weight:600;text-align:center;line-height:1.15;max-width:100%;overflow-wrap:anywhere;hyphens:auto}
 .thsw.on{box-shadow:inset 0 0 0 2.5px var(--ink);background:#fff}
 /* повноекранний режим: суцільна смужка під кнопками Telegram «Закрити / ⋯» — текст ховається під неї */
 #topcap{position:fixed;top:0;left:0;right:0;height:var(--top-safe);background:var(--blue);z-index:55;pointer-events:none}
@@ -342,18 +344,22 @@ const LANGS = [["uk","🇺🇦 Українська"],["pl","🇵🇱 Polski"],[
 const THEMES = {   // [основний, світліший, ніжний фон]
   blue:["#1f4fd1","#3a66e0","#e6edfc"], graphite:["#22262e","#3b414d","#e7e9ed"], green:["#0f8a5f","#18a874","#e0f4ec"],
   teal:["#0e7490","#0f97b5","#d9f3f8"], purple:["#6d28d9","#7c3aed","#ede9fe"], pink:["#c2185b","#e0457b","#fde4ee"],
-  red:["#c62a2a","#e04848","#fde5e5"], orange:["#d9590b","#f07a2a","#ffedd9"], gold:["#a86f00","#c98a0a","#fbf0d6"]
+  red:["#c62a2a","#e04848","#fde5e5"], orange:["#d9590b","#f07a2a","#ffedd9"], gold:["#a86f00","#c98a0a","#fbf0d6"],
+  navy:["#1e3a8a","#2b4fb0","#e3e9f7"], sky:["#0369a1","#0a84c6","#dff0fa"], indigo:["#4338ca","#5a4fe0","#e8e7fc"],
+  plum:["#86198f","#a326ad","#f8e3f9"], rose:["#be123c","#db2e57","#fde3ea"], coral:["#d9473a","#ef6a55","#fee8e4"],
+  forest:["#166534","#1f8a47","#dff2e6"], olive:["#5b6b12","#76891c","#eef2d9"], brown:["#8b5a2b","#a86f3a","#f4e9dd"],
+  slate:["#475569","#5f6f86","#e9edf2"], wine:["#7f1d1d","#a12a2a","#f6e2e2"]
 };
 const THEME_N = {
-  uk:{h:"🎨 Колір застосунку", blue:"Синій", graphite:"Графіт", green:"Смарагд", teal:"Бірюза", purple:"Фіолетовий", pink:"Малиновий", red:"Червоний", orange:"Помаранчевий", gold:"Золотий"},
+  uk:{h:"🎨 Колір застосунку", blue:"Синій", graphite:"Графіт", green:"Смарагд", teal:"Бірюза", purple:"Фіолетовий", pink:"Малиновий", red:"Червоний", orange:"Помаранчевий", gold:"Золотий", navy:"Темно-синій", sky:"Небесний", indigo:"Індиго", plum:"Сливовий", rose:"Рожевий", coral:"Кораловий", forest:"Лісовий", olive:"Оливковий", brown:"Коричневий", slate:"Сланцевий", wine:"Винний"},
   ru:{h:"🎨 Цвет приложения", blue:"Синий", graphite:"Графит", green:"Изумруд", teal:"Бирюза", purple:"Фиолетовый", pink:"Малиновый", red:"Красный", orange:"Оранжевый", gold:"Золотой"},
-  pl:{h:"🎨 Kolor aplikacji", blue:"Niebieski", graphite:"Grafit", green:"Szmaragd", teal:"Turkus", purple:"Fioletowy", pink:"Malinowy", red:"Czerwony", orange:"Pomarańczowy", gold:"Złoty"},
-  en:{h:"🎨 App colour", blue:"Blue", graphite:"Graphite", green:"Emerald", teal:"Teal", purple:"Purple", pink:"Raspberry", red:"Red", orange:"Orange", gold:"Gold"},
-  de:{h:"🎨 App-Farbe", blue:"Blau", graphite:"Graphit", green:"Smaragd", teal:"Türkis", purple:"Lila", pink:"Himbeere", red:"Rot", orange:"Orange", gold:"Gold"},
-  fr:{h:"🎨 Couleur de l’app", blue:"Bleu", graphite:"Graphite", green:"Émeraude", teal:"Turquoise", purple:"Violet", pink:"Framboise", red:"Rouge", orange:"Orange", gold:"Or"},
-  es:{h:"🎨 Color de la app", blue:"Azul", graphite:"Grafito", green:"Esmeralda", teal:"Turquesa", purple:"Morado", pink:"Frambuesa", red:"Rojo", orange:"Naranja", gold:"Dorado"},
-  it:{h:"🎨 Colore dell’app", blue:"Blu", graphite:"Grafite", green:"Smeraldo", teal:"Turchese", purple:"Viola", pink:"Lampone", red:"Rosso", orange:"Arancione", gold:"Oro"},
-  pt:{h:"🎨 Cor da app", blue:"Azul", graphite:"Grafite", green:"Esmeralda", teal:"Turquesa", purple:"Roxo", pink:"Framboesa", red:"Vermelho", orange:"Laranja", gold:"Dourado"}
+  pl:{h:"🎨 Kolor aplikacji", blue:"Niebieski", graphite:"Grafit", green:"Szmaragd", teal:"Turkus", purple:"Fioletowy", pink:"Malinowy", red:"Czerwony", orange:"Pomarańczowy", gold:"Złoty", navy:"Granatowy", sky:"Błękitny", indigo:"Indygo", plum:"Śliwkowy", rose:"Różany", coral:"Koralowy", forest:"Leśny", olive:"Oliwkowy", brown:"Brązowy", slate:"Łupkowy", wine:"Bordowy"},
+  en:{h:"🎨 App colour", blue:"Blue", graphite:"Graphite", green:"Emerald", teal:"Teal", purple:"Purple", pink:"Raspberry", red:"Red", orange:"Orange", gold:"Gold", navy:"Navy", sky:"Sky", indigo:"Indigo", plum:"Plum", rose:"Rose", coral:"Coral", forest:"Forest", olive:"Olive", brown:"Brown", slate:"Slate", wine:"Wine"},
+  de:{h:"🎨 App-Farbe", blue:"Blau", graphite:"Graphit", green:"Smaragd", teal:"Türkis", purple:"Lila", pink:"Himbeere", red:"Rot", orange:"Orange", gold:"Gold", navy:"Marine", sky:"Himmelblau", indigo:"Indigo", plum:"Pflaume", rose:"Rosé", coral:"Koralle", forest:"Waldgrün", olive:"Oliv", brown:"Braun", slate:"Schiefer", wine:"Weinrot"},
+  fr:{h:"🎨 Couleur de l’app", blue:"Bleu", graphite:"Graphite", green:"Émeraude", teal:"Turquoise", purple:"Violet", pink:"Framboise", red:"Rouge", orange:"Orange", gold:"Or", navy:"Marine", sky:"Bleu ciel", indigo:"Indigo", plum:"Prune", rose:"Rose", coral:"Corail", forest:"Forêt", olive:"Olive", brown:"Marron", slate:"Ardoise", wine:"Bordeaux"},
+  es:{h:"🎨 Color de la app", blue:"Azul", graphite:"Grafito", green:"Esmeralda", teal:"Turquesa", purple:"Morado", pink:"Frambuesa", red:"Rojo", orange:"Naranja", gold:"Dorado", navy:"Marino", sky:"Celeste", indigo:"Índigo", plum:"Ciruela", rose:"Rosa", coral:"Coral", forest:"Bosque", olive:"Oliva", brown:"Marrón", slate:"Pizarra", wine:"Vino"},
+  it:{h:"🎨 Colore dell’app", blue:"Blu", graphite:"Grafite", green:"Smeraldo", teal:"Turchese", purple:"Viola", pink:"Lampone", red:"Rosso", orange:"Arancione", gold:"Oro", navy:"Blu navy", sky:"Celeste", indigo:"Indaco", plum:"Prugna", rose:"Rosa", coral:"Corallo", forest:"Bosco", olive:"Oliva", brown:"Marrone", slate:"Ardesia", wine:"Vinaccia"},
+  pt:{h:"🎨 Cor da app", blue:"Azul", graphite:"Grafite", green:"Esmeralda", teal:"Turquesa", purple:"Roxo", pink:"Framboesa", red:"Vermelho", orange:"Laranja", gold:"Dourado", navy:"Azul-marinho", sky:"Céu", indigo:"Índigo", plum:"Ameixa", rose:"Rosa", coral:"Coral", forest:"Floresta", olive:"Oliva", brown:"Castanho", slate:"Ardósia", wine:"Vinho"}
 };
 let THEME = (()=>{ try{ const t=localStorage.getItem("titan_theme"); return THEMES[t]?t:"blue"; }catch(e){ return "blue"; } })();
 function applyTheme(t){
@@ -365,7 +371,7 @@ function applyTheme(t){
 applyTheme(THEME);
 // кожна програма — свого кольору; без вибору — колір, який людина обрала раніше для всього застосунку
 const PTH_DEF={titan:"blue", titan2:"red", start:"green", mass:"orange", cut:"teal", home:"purple",
-  w531:"graphite", ul:"gold", ppl:"pink", express:"orange", spine:"teal", ret:"green", hstart:"green", cali:"red", burn:"orange", legs:"pink", core:"teal"};
+  w531:"graphite", ul:"gold", ppl:"pink", express:"indigo", spine:"sky", ret:"forest", hstart:"olive", cali:"wine", burn:"coral", legs:"plum", core:"slate"};
 let PTH = (()=>{ try{ return JSON.parse(localStorage.getItem("titan_pth"))||{}; }catch(e){ return {}; } })();
 let OLD_THEME = (()=>{ try{ return localStorage.getItem("titan_theme"); }catch(e){ return null; } })();
 function themeOf(p){ return THEMES[PTH[p]] ? PTH[p] : (PTH_DEF[p]||"blue"); }
@@ -2431,10 +2437,10 @@ function trainHTML(){
     const isMain = MAIN.has(e.name) && e.kg!=null;
     const st = stepOf(e.name);
     h += `<div class="card ${isMain?"main":""} ${all?"all":""}">
-      <div class="top"><div><p class="title">${esc(exName(e.name))}${HOWI[e.name]!=null?`<button class="exi" data-how="${i}" aria-label="${HOWL.i}">i</button>`:""}</p>
+      <div class="top"><div><p class="title">${esc(exName(e.name))}</p>
       <div class="scheme">${e.sets} ${plural(e.sets,I.sets)} × ${e.reps} ${e.unit?PG[e.unit==="s"?"sec":"min"]:plural(e.reps,I.reps)}</div>
       ${e.orig?`<div class="was">${PX.was}: ${esc(exName(e.orig))}</div>`:""}
-      <div class="exa">${e.extra?`<button data-rm="${e.xi}">${PX.rm}</button>`:`<button data-swap="${i}">${PX.swap}</button>`}</div>
+      <div class="exa">${HOWI[e.name]!=null?`<button class="exi" data-how="${i}"><b>i</b>${HOWL.i}</button>`:""}${e.extra?`<button data-rm="${e.xi}">${PX.rm}</button>`:`<button data-swap="${i}">${PX.swap}</button>`}</div>
       </div>`;
     if(e.unit || e.lad){ /* час або сходинка калістеніки — без ваги */ }
     else if(base!=null){
@@ -2827,7 +2833,7 @@ $("#tMsg").textContent=I.tIdle; $("#tGo").textContent=I.start;
 
 /* ================= Самооновлення ================= */
 // Telegram тримає сторінку в кеші; якщо на GitHub є новіша версія — перезавантажуємось на неї один раз
-const APP_VER = "1.0.24"; try{ document.getElementById("appver").textContent="v"+APP_VER; }catch(e){}
+const APP_VER = "1.1.0"; try{ document.getElementById("appver").textContent="v"+APP_VER; }catch(e){}
 (async function selfUpdate(){
   try{
     const r = await fetch(location.pathname + "?ver=" + Date.now(), {cache:"no-store"});
