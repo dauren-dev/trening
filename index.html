@@ -133,6 +133,26 @@ header{background:var(--blue);color:#fff;padding:calc(12px + var(--top-safe)) 16
 .bdg .ic.wob{display:inline-block;animation:wob 1.6s ease-in-out infinite}
 .wobA,.bdg .ic.wob{animation:wob 1.4s ease-in-out infinite}
 @keyframes wob{0%,100%{transform:scale(1,1)}25%{transform:scale(1.08,.92)}50%{transform:scale(.94,1.06)}75%{transform:scale(1.04,.96)}}
+#fx.msg .t{font-size:25px;color:var(--blue);max-width:320px;margin:4px auto 0;line-height:1.15}
+#fx.msg .p{white-space:normal;max-width:300px}
+#fx.pop .e{animation:popE 2s cubic-bezier(.2,.8,.3,1) forwards}
+#fx.party .e{animation:popE 2s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes popE{0%{transform:scale(.2) rotate(-20deg)}18%{transform:scale(1.25) rotate(8deg)}32%{transform:scale(.95) rotate(-4deg)}46%{transform:scale(1.08)}100%{transform:scale(1.15)}}
+#fx.pop .sp{animation:spark 1.1s .15s ease-out forwards}
+#fx.rise .e{animation:riseE 2s ease-in forwards}
+@keyframes riseE{0%{transform:translateY(40px) scale(.6)}20%{transform:translateY(0) scale(1.1)}35%{transform:translateY(4px) scale(1)}100%{transform:translateY(-80px) scale(1.05)}}
+#fx .cf{position:absolute;left:50%;top:50%;width:10px;height:14px;margin:-7px 0 0 -5px;border-radius:2px;background:var(--c);opacity:0}
+#fx.party .cf{animation:conf 1.5s .1s ease-out forwards}
+@keyframes conf{0%{opacity:1;transform:rotate(var(--a)) translateY(0) rotate(0)}100%{opacity:0;transform:rotate(var(--a)) translateY(-140px) rotate(540deg)}}
+.psw{display:flex;gap:6px;background:var(--chip);border-radius:14px;padding:4px;margin:14px 0 4px}
+.psw button{flex:1;font:inherit;font-weight:700;font-size:14px;border:0;border-radius:11px;padding:9px 6px;background:transparent;color:var(--muted);cursor:pointer}
+.psw button.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.t2ban{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;font:inherit;border:0;cursor:pointer;margin:12px 0 4px;padding:14px 16px;border-radius:16px;
+  background:linear-gradient(120deg,#1e2a4a,#3a2a6a);color:#fff;text-align:left}
+.t2ban span{font-weight:700}
+.t2ban b{white-space:nowrap;background:rgba(255,255,255,.16);padding:6px 10px;border-radius:999px;font-size:14px}
+.t2later{background:none!important;color:var(--muted)!important;box-shadow:none!important;margin-top:6px}
+.t2note{font-size:12.5px;color:var(--muted);margin-top:6px}
 #toast{position:fixed;left:50%;top:calc(14px + var(--top-safe));transform:translate(-50%,-140%);transition:transform .35s;z-index:50;background:#fff;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.18);padding:12px 16px;display:flex;gap:12px;align-items:center;max-width:92vw;width:max-content}
 #toast.show{transform:translate(-50%,0)}
 #toast .ic{font-size:34px}
@@ -723,7 +743,7 @@ function pickHTML(){
       <h2 class="pgh">${PG.other}</h2><p class="lead">${PG.pickP}</p>`;
   } else h+=`</div><h1>${PG.pick}</h1><p class="lead">${PG.pickP}</p>`;
   const canHome = tg && tg.addToHomeScreen && tg.isVersionAtLeast && tg.isVersionAtLeast("8.0");
-  PROG_ORDER.forEach(p=>{
+  PROG_ORDER.filter(p=>p!=="titan2" || t2Open(base)).forEach(p=>{
     const id=idOf(base,p), P=PROGRAMS[p], t=PG.p[p], [a,b]=totalDone(id), cur=S.prog===p && S.chosen;
     h+=`<div class="sec pg ${cur?"cur":""}"><div class="pgtop"><span class="pgic">${t.ic}</span><div><h2>${esc(t.name)}</h2>
       <div class="pgmeta">${P.weeks} ${plural(P.weeks,PG.wk)} · ${P.days} ${PG.perWk}</div></div></div>
@@ -933,6 +953,111 @@ function weightFx(d){
   haptic(up ? "ok" : "light");
   clearTimeout(fxT); fxT=setTimeout(()=>{ el.className=""; fxT=null; fxSum=0; }, 2000);
 }
+/* ================= «Титан II» відкривається після «Титану» ================= */
+const T2 = {
+uk:{ban:"Титан пройдено!", h:"🎉 Титан пройдено!", p:"8 тижнів позаду — ти став сильнішим. Готовий до наступного рівня? «Титан II» стартує з твоїх нових ваг: 5×3, а тиждень 8 — тест рекордів.", go:"⚔️ Перейти до «Титану II»", later:"Пізніше", note:"До «Титану» можна повернутись будь-коли перемикачем угорі."},
+ru:{ban:"Титан пройден!", h:"🎉 Титан пройден!", p:"8 недель позади — ты стал сильнее. Готов к следующему уровню? «Титан II» стартует с твоих новых весов: 5×3, а неделя 8 — тест рекордов.", go:"⚔️ Перейти к «Титану II»", later:"Позже", note:"К «Титану» можно вернуться в любой момент переключателем вверху."},
+pl:{ban:"Tytan ukończony!", h:"🎉 Tytan ukończony!", p:"8 tygodni za tobą — jesteś silniejszy. Gotowy na kolejny poziom? „Tytan II” startuje z twoich nowych ciężarów: 5×3, a tydzień 8 to test rekordów.", go:"⚔️ Przejdź do „Tytana II”", later:"Później", note:"Do „Tytana” wrócisz w każdej chwili przełącznikiem na górze."},
+en:{ban:"Titan complete!", h:"🎉 Titan complete!", p:"8 weeks done — you got stronger. Ready for the next level? “Titan II” starts from your new weights: 5×3, and week 8 is a record test.", go:"⚔️ Go to “Titan II”", later:"Later", note:"You can go back to “Titan” any time with the switch at the top."}
+}[LANG];
+function titanDone(base){ const id=idOf(base,"titan"), P=PROGRAMS.titan;
+  for(let d=1;d<=P.days;d++){ const [x,y]=dayDone(id,P.weeks,d); if(!y || x<y) return false; } return true; }
+function t2Open(base){ const t2=D(idOf(base,"titan2"));
+  return titanDone(base) || Object.values(t2.sets||{}).some(s=>s.includes("1")) || S.prog==="titan2"; }
+function t2Offer(){
+  const base=S.base; D(base).t2Asked=1; save(base);
+  let el=$("#sheet"); if(!el){ el=document.createElement("div"); el.id="sheet"; document.body.appendChild(el);
+    el.addEventListener("click", e=>{ if(e.target===el || e.target.closest(".ok")) el.classList.remove("show"); }); }
+  el.innerHTML=`<div class="card2"><div class="ic">⚔️</div><h3>${esc(T2.h)}</h3><p>${esc(T2.p)}</p>
+    <button class="donebtn" id="t2go" style="margin-top:14px">${esc(T2.go)}</button>
+    <button class="ok t2later">${esc(T2.later)}</button><p class="t2note">${esc(T2.note)}</p></div>`;
+  $("#t2go").onclick=()=>{ el.classList.remove("show"); haptic("ok"); chooseProg("titan2"); };
+  void el.offsetWidth; el.classList.add("show");
+}
+// перемикач «Титан | Титан II» — щоб подивитися старі ваги
+function pswHTML(){
+  const p=progOf(S.active); if(!S.base || (p!=="titan" && p!=="titan2") || !t2Open(S.base)) return "";
+  return `<div class="psw">${["titan","titan2"].map(k=>`<button data-psw="${k}" class="${k===p?"on":""}">${PG.p[k].ic} ${esc(PG.p[k].name)}</button>`).join("")}</div>`;
+}
+
+// «Титан» щойно пройдено — пропонуємо «Титан II» (один раз; потім — кнопкою в «Титані»)
+function afterDone(id){ if(progOf(id)==="titan" && !D(S.base).t2Asked && titanDone(S.base)) setTimeout(t2Offer, 2200); }
+
+/* ================= Кумедні сплески на 2 секунди ================= */
+const FX = {
+uk:{go:"Поїхали!", early:"Ранкова пташка!", late:"Нічний звір!", half:"Половина позаду!", last:"Останній підхід!", ex:"{n} — готово!", setN:"{n}-й підхід!",
+  day:"Тренування завершено!", week:"Тиждень {w} закрито!", prog:"Програму пройдено!",
+  goP:["Розминка не жарт 😉","Залізо чекало на тебе","Сьогодні буде сила"], earlyP:["Поки всі сплять — ти ростеш","Кава потім, залізо зараз ☕"], lateP:["Сова теж качається 🦉","Ніч — час героїв"],
+  halfP:["Гора вже пологіша","Ще трошки — і душ 🚿","Друга половина завжди легша (ні)"], lastP:["Вичави все!","Фінішна пряма!","Ще один — і свобода"],
+  exP:["Відмічено ✔","Наступна вправа чекає","Так тримати!","Мʼязи записали це"], setP:["Хтось рахує, а ти робиш","Стабільність — це сила"],
+  dayP:["Ти сьогодні молодець 💪","Заслужив смачну вечерю","Диван чекає героя"], weekP:["Ще на крок сильніший","Тиждень у кишені"], progP:["Легенда! 👑","Час для нових вершин"],
+  sp:{"Планка":"Рівно, як дошка","Берпі":"Ква-ква!","Кардіо-інтервали":"Серце каже «дякую»","Ходьба на доріжці під нахилом":"Гору підкорено","Присід зі штангою на плечах":"Ноги не пропускаємо!",
+    "Станова тяга":"Земля відпустила штангу","Жим лежа":"Груди горять","Підтягування":"Гравітація програла","Підтягування з обтяженням":"Гравітація програла","Підйоми на носки":"Литки ростуть",
+    "Віджимання":"Підлога вже втомилась","Гоблет-присід":"Келих випито до дна","Жим штанги стоячи":"Штанга над головою, як трофей"}},
+ru:{go:"Поехали!", early:"Ранняя пташка!", late:"Ночной зверь!", half:"Половина позади!", last:"Последний подход!", ex:"{n} — готово!", setN:"{n}-й подход!",
+  day:"Тренировка завершена!", week:"Неделя {w} закрыта!", prog:"Программа пройдена!",
+  goP:["Разминка не шутка 😉","Железо ждало тебя","Сегодня будет сила"], earlyP:["Пока все спят — ты растёшь","Кофе потом, железо сейчас ☕"], lateP:["Сова тоже качается 🦉","Ночь — время героев"],
+  halfP:["Гора уже положе","Ещё немного — и душ 🚿","Вторая половина всегда легче (нет)"], lastP:["Выжми всё!","Финишная прямая!","Ещё один — и свобода"],
+  exP:["Отмечено ✔","Следующее упражнение ждёт","Так держать!","Мышцы это записали"], setP:["Кто-то считает, а ты делаешь","Стабильность — это сила"],
+  dayP:["Ты сегодня молодец 💪","Заслужил вкусный ужин","Диван ждёт героя"], weekP:["Ещё на шаг сильнее","Неделя в кармане"], progP:["Легенда! 👑","Время новых вершин"],
+  sp:{"Планка":"Ровно, как доска","Берпі":"Ква-ква!","Кардіо-інтервали":"Сердце говорит «спасибо»","Ходьба на доріжці під нахилом":"Гора покорена","Присід зі штангою на плечах":"Ноги не пропускаем!",
+    "Станова тяга":"Земля отпустила штангу","Жим лежа":"Грудь горит","Підтягування":"Гравитация проиграла","Підтягування з обтяженням":"Гравитация проиграла","Підйоми на носки":"Икры растут",
+    "Віджимання":"Пол уже устал","Гоблет-присід":"Кубок выпит до дна","Жим штанги стоячи":"Штанга над головой, как трофей"}},
+pl:{go:"Jedziemy!", early:"Ranny ptaszek!", late:"Nocny zwierz!", half:"Połowa za tobą!", last:"Ostatnia seria!", ex:"{n} — gotowe!", setN:"{n}. seria!",
+  day:"Trening ukończony!", week:"Tydzień {w} zamknięty!", prog:"Program ukończony!",
+  goP:["Rozgrzewka to nie żart 😉","Żelazo na ciebie czekało","Dziś będzie moc"], earlyP:["Inni śpią — ty rośniesz","Kawa potem, żelazo teraz ☕"], lateP:["Sowa też ćwiczy 🦉","Noc to czas bohaterów"],
+  halfP:["Góra już łagodniejsza","Jeszcze trochę i prysznic 🚿","Druga połowa zawsze łatwiejsza (nie)"], lastP:["Wyciśnij wszystko!","Ostatnia prosta!","Jeszcze jedna i wolność"],
+  exP:["Odhaczone ✔","Następne ćwiczenie czeka","Tak trzymaj!","Mięśnie to zapamiętały"], setP:["Inni liczą, ty robisz","Regularność to siła"],
+  dayP:["Dziś jesteś zuch 💪","Zasłużyłeś na pyszną kolację","Kanapa czeka na bohatera"], weekP:["O krok silniejszy","Tydzień w kieszeni"], progP:["Legenda! 👑","Czas na nowe szczyty"],
+  sp:{"Планка":"Prosto jak deska","Берпі":"Kum-kum!","Кардіо-інтервали":"Serce mówi „dzięki”","Ходьба на доріжці під нахилом":"Góra zdobyta","Присід зі штангою на плечах":"Nóg nie pomijamy!",
+    "Станова тяга":"Ziemia puściła sztangę","Жим лежа":"Klata płonie","Підтягування":"Grawitacja przegrała","Підтягування з обтяженням":"Grawitacja przegrała","Підйоми на носки":"Łydki rosną",
+    "Віджимання":"Podłoga już zmęczona","Гоблет-присід":"Puchar wypity do dna","Жим штанги стоячи":"Sztanga nad głową jak trofeum"}},
+en:{go:"Let's go!", early:"Early bird!", late:"Night beast!", half:"Halfway there!", last:"Last set!", ex:"{n} — done!", setN:"Set #{n}!",
+  day:"Workout complete!", week:"Week {w} done!", prog:"Program complete!",
+  goP:["Warm-up is no joke 😉","The iron missed you","Today is a strong day"], earlyP:["Others sleep, you grow","Coffee later, iron now ☕"], lateP:["Owls lift too 🦉","Night is for heroes"],
+  halfP:["The hill gets easier","A bit more, then shower 🚿","The second half is always easier (not)"], lastP:["Give it everything!","Final stretch!","One more, then freedom"],
+  exP:["Ticked ✔","Next exercise is waiting","Keep it up!","Your muscles noted that"], setP:["Others count, you lift","Consistency is strength"],
+  dayP:["Great job today 💪","You earned a tasty dinner","The couch awaits its hero"], weekP:["One step stronger","Week in the bag"], progP:["Legend! 👑","Time for new peaks"],
+  sp:{"Планка":"Straight as a board","Берпі":"Ribbit!","Кардіо-інтервали":"Your heart says thanks","Ходьба на доріжці під нахилом":"Hill conquered","Присід зі штангою на плечах":"Never skip leg day!",
+    "Станова тяга":"The floor let go","Жим лежа":"Chest on fire","Підтягування":"Gravity lost","Підтягування з обтяженням":"Gravity lost","Підйоми на носки":"Calves growing",
+    "Віджимання":"The floor is tired now","Гоблет-присід":"Cup drained","Жим штанги стоячи":"Bar overhead like a trophy"}}
+}[LANG];
+const FX_IC = {"Планка":"🪵","Берпі":"🐸","Кардіо-інтервали":"❤️","Ходьба на доріжці під нахилом":"⛰️","Присід зі штангою на плечах":"🦵","Станова тяга":"🏗️","Жим лежа":"🔥",
+  "Підтягування":"🪝","Підтягування з обтяженням":"🪝","Підйоми на носки":"🍉","Віджимання":"🙌","Гоблет-присід":"🏺","Жим штанги стоячи":"🏆"};
+const pick = a => a[Math.floor(Math.random()*a.length)];
+function popFx(ic, big, pill, mode){
+  let el=$("#fx"); if(!el){ el=document.createElement("div"); el.id="fx"; document.body.appendChild(el); }
+  const C=["#ff5a5f","#ffc24a","#38e8a0","#3d7bfd","#b46dfc","#ff8a1a"];
+  const bits = mode==="party" ? Array.from({length:16},(_,k)=>`<i class="cf" style="--a:${k*22.5+Math.random()*12}deg;--c:${C[k%C.length]}"></i>`).join("")
+             : mode==="pop" ? Array.from({length:6},(_,k)=>`<i class="sp" style="--a:${k*60+Math.random()*20}deg">✨</i>`).join("") : "";
+  el.className=""; void el.offsetWidth;
+  el.innerHTML=`<div class="box"><span class="e">${ic}</span>${bits}</div><div class="t">${esc(big)}</div>${pill?`<div class="p">${esc(pill)}</div>`:""}`;
+  el.className = "msg "+mode+" show";
+  clearTimeout(fxT); fxSum=0; fxT=setTimeout(()=>{ el.className=""; fxT=null; }, 2000);
+}
+// що сталося після відмітки підходу j у дні (wk,d)
+function setFx(id,wk,d,j,before){
+  const P=PR(id), list=wo(id,wk,d), off=offsets(list), s=setStr(id,wk,d), [x,y]=dayDone(id,wk,d);
+  if(x===y){
+    let wkFull=true; for(let dd=1;dd<=P.days;dd++){ const [a,b]=dayDone(id,wk,dd); if(a<b) wkFull=false; }
+    if(wkFull && wk===P.weeks) return popFx("👑", FX.prog, pick(FX.progP), "party");
+    if(wkFull) return popFx("📅", fill(FX.week,{w:wk}), pick(FX.weekP), "party");
+    return popFx("🏆", FX.day, pick(FX.dayP), "party");
+  }
+  const [,all]=totalDone(id);
+  if([25,50,100,150,200,300,400,500].includes(all)) return popFx("💯", fill(FX.setN,{n:all}), pick(FX.setP), "pop");
+  if(x===y-1) return popFx("💥", FX.last, pick(FX.lastP), "pop");
+  const i=off.findIndex((o,k)=>j>=o && j<o+list[k].sets), e=list[i];
+  if(e && !s.substr(off[i],e.sets).includes("0")){
+    const sp=FX.sp[e.name]; if(!sp && Math.random()<.5) return;   // звичайні вправи — через раз, щоб не набридало
+    return popFx(FX_IC[e.name]||"✅", fill(FX.ex,{n:exName(e.name)}), sp||pick(FX.exP), "pop");
+  }
+  if(before<y/2 && x>=y/2) return popFx("⛰️", FX.half, pick(FX.halfP), "rise");
+  if(x===1){ const hr=new Date().getHours();
+    if(hr>=4 && hr<8) return popFx("🌅", FX.early, pick(FX.earlyP), "rise");
+    if(hr>=21 || hr<4) return popFx("🦉", FX.late, pick(FX.lateP), "rise");
+    return popFx("🚀", FX.go, pick(FX.goP), "rise"); }
+}
 
 /* ================= Збереження (Telegram CloudStorage або браузер) ================= */
 const cloud = tg && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast("6.9") ? tg.CloudStorage : null;
@@ -1035,11 +1160,8 @@ function render(){
   const y = window.scrollY;   // зберегти місце на сторінці — не стрибати вгору
   renderHeader();
   const m = $("#main");
-  if(S.tab==="train") m.innerHTML = trainHTML();
-  else if(S.tab==="plan") m.innerHTML = planHTML();
-  else if(S.tab==="food") m.innerHTML = foodHTML();
-  else if(S.tab==="pick") m.innerHTML = pickHTML();
-  else m.innerHTML = awardsHTML();
+  if(S.tab==="pick") m.innerHTML = pickHTML();
+  else m.innerHTML = pswHTML() + (S.tab==="train" ? trainHTML() : S.tab==="plan" ? planHTML() : S.tab==="food" ? foodHTML() : awardsHTML());
   if(S.tab==="train"){ const on=document.querySelector(".wk.on"), c=on && on.parentElement;
     if(c) c.scrollLeft = on.offsetLeft - c.offsetLeft - (c.clientWidth - on.offsetWidth)/2; }
   window.scrollTo(0, y);
@@ -1048,7 +1170,8 @@ function render(){
 
 function trainHTML(){
   const id=S.active, sel=S.sel[id] || (S.sel[id]=firstOpen(id)), [wk,d]=sel, w=weightsOf(id);
-  let h = `<div class="weeks">`;
+  let h = progOf(id)==="titan" && titanDone(S.base) ? `<button class="t2ban" data-t2="1"><span>🎉 ${esc(T2.ban)}</span><b>${PG.p.titan2.ic} ${esc(PG.p.titan2.name)} ›</b></button>` : "";
+  h += `<div class="weeks">`;
   const P=PR(id), [DN,DL]=dayNames(id);
   for(let i=1;i<=P.weeks;i++){
     let dn=0,tt=0; for(let dd=1;dd<=P.days;dd++){ const [x,y]=dayDone(id,i,dd); dn+=x; tt+=y; }
@@ -1296,6 +1419,10 @@ document.addEventListener("click", ev=>{
   if(t.dataset.tab){ S.tab=t.dataset.tab; render(); window.scrollTo(0,0); return; }
   if(t.dataset.pick){ S.tab="pick"; render(); window.scrollTo(0,0); return; }
   if(t.dataset.prog){ haptic(); chooseProg(t.dataset.prog); return; }
+  if(t.dataset.t2){ haptic(); t2Offer(); return; }
+  if(t.dataset.psw){ const p=t.dataset.psw; if(p===progOf(S.active)) return; haptic();
+    S.prog=p; S.chosen=true; store.set("t_prog",p); S.active=idOf(S.base,p);
+    if(!D(S.active).badges) D(S.active).badges=earned(S.active); render(); window.scrollTo(0,0); return; }
   if(t.dataset.langs){ openLangs(); return; }
   if(t.dataset.home){ haptic(); try{ tg.addToHomeScreen(); }catch(e){} return; }
   if(t.dataset.swap!=null){ openSwap(+t.dataset.swap); return; }
@@ -1304,17 +1431,20 @@ document.addEventListener("click", ev=>{
   if(t.dataset.wk){ const sel=S.sel[id]; S.sel[id]=[+t.dataset.wk, sel?sel[1]:1]; render(); return; }
   if(t.dataset.day){ S.sel[id]=[S.sel[id][0], +t.dataset.day]; render(); return; }
   if(t.dataset.set!=null){
-    const [wk,d]=S.sel[id], k=wk+"-"+d, s=[...setStr(id,wk,d)], j=+t.dataset.set;
+    const [wk,d]=S.sel[id], k=wk+"-"+d, s=[...setStr(id,wk,d)], j=+t.dataset.set, before=dayDone(id,wk,d)[0];
     s[j] = s[j]==="1" ? "0" : "1"; D(id).sets[k]=s.join(""); save(id);
     const [x,y]=dayDone(id,wk,d);
     if(x===y){ haptic("ok"); if(T.iv) stopTimer(false); }          // тренування завершене — відпочинок не потрібен
     else if(s[j]==="1"){ haptic("medium"); startTimer(PR(id).rest(wk)); }
-    render(); return;
+    render();
+    if(s[j]==="1"){ setFx(id,wk,d,j,before); afterDone(id); }
+    return;
   }
   if(t.dataset.step){ const key=t.dataset.step, inp=document.querySelector(`input[data-w="${key}"]`);
     const v=Math.max(0,(num(inp.value)||0)+parseFloat(t.dataset.v)); setW(key,v); return; }
   if(t.dataset.reset){ delete D(id).w[t.dataset.reset]; save(id); render(); return; }
-  if(t.dataset.alldone){ const [wk,d]=S.sel[id], [x,y]=dayDone(id,wk,d); D(id).sets[wk+"-"+d]=(x===y?"0":"1").repeat(y); save(id); haptic(x===y?"light":"ok"); if(x!==y && T.iv) stopTimer(false); render(); return; }
+  if(t.dataset.alldone){ const [wk,d]=S.sel[id], [x,y]=dayDone(id,wk,d); D(id).sets[wk+"-"+d]=(x===y?"0":"1").repeat(y); save(id); haptic(x===y?"light":"ok"); if(x!==y && T.iv) stopTimer(false); render();
+    if(x!==y){ setFx(id,wk,d,-1,x); afterDone(id); } return; }
   if(t.dataset.wipe){
     const go=()=>{ S.data[id]={sets:{},w:{},start:D(id).start}; save(id); S.sel[id]=null; render(); };
     if(tg && tg.showConfirm && tg.isVersionAtLeast && tg.isVersionAtLeast("6.2")) tg.showConfirm(I.wipeQ, ok=>ok&&go());
@@ -1373,7 +1503,7 @@ $("#tMsg").textContent=I.tIdle; $("#tGo").textContent=I.start;
 
 /* ================= Самооновлення ================= */
 // Telegram тримає сторінку в кеші; якщо на GitHub є новіша версія — перезавантажуємось на неї один раз
-const APP_VER = "2026-12-20d";
+const APP_VER = "2026-12-20e";
 (async function selfUpdate(){
   try{
     const r = await fetch(location.pathname + "?ver=" + Date.now(), {cache:"no-store"});
@@ -1421,6 +1551,7 @@ const APP_VER = "2026-12-20d";
   S.tab = "pick";   // кожен запуск: привітання і вибір програми (своя — кнопкою «Продовжити»)
   render();
   homeBanner();
+  if(!D(lock).t2Asked && titanDone(lock)) setTimeout(t2Offer, 900);
 })();
 
 /* ===== Ярлик на головному екрані телефона ===== */
