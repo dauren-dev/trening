@@ -2891,19 +2891,19 @@ let REST_K = (()=>{ let k=K_URL;
   try{ if(k) localStorage.setItem("titan_k",k); else k=localStorage.getItem("titan_k"); }catch(e){}
   return /^[0-9a-f]{32}$/.test(k||"") ? k : null; })();
 const hex = b => [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
-// значок біля тексту таймера: 📲 — бот надішле сповіщення; 📲✗… — ні (k — немає ключа, c — немає шифрування, n — мережа)
-function restMark(m){ if(!T.iv) return; const el=$("#tMsg"); el.textContent=I.tRun+" · "+m; }
-async function restNote(sec){
-  if(!REST_K){ if(sec>0) restMark("📲✗k"); return; }
-  if(!(window.crypto && crypto.subtle)){ if(sec>0) restMark("📲✗c"); return; }
+// короткі перерви (менше хвилини: кола, прес, «+30» з нуля) — без сповіщення: Telegram може не встигнути показати банер,
+// а таймер зі звуком у застосунку тут надійніший. Скасування попереднього нагадування надсилаємо завжди.
+const REST_MIN = 55;   // ≈ хвилина (два «+30» поспіль — теж рахуються)
+async function restNote(sec, total=sec){
+  if(sec>0 && total<REST_MIN) sec=0;
+  if(!REST_K || !(window.crypto && crypto.subtle)) return;
   try{
     const enc=new TextEncoder(), pid=hex(await crypto.subtle.digest("SHA-256", enc.encode(REST_K))).slice(0,12);
     const ts=Date.now(), msg=`${pid}.${ts}.${Math.max(0,Math.round(sec))}`;
     const key=await crypto.subtle.importKey("raw", enc.encode(REST_K), {name:"HMAC", hash:"SHA-256"}, false, ["sign"]);
     const mac=hex(await crypto.subtle.sign("HMAC", key, enc.encode(msg))).slice(0,24);
-    const r=await fetch(REST_URL, {method:"POST", body:msg+"."+mac});
-    if(sec>0) restMark(r.ok?"📲":"📲✗n"+r.status);
-  }catch(e){ if(sec>0) restMark("📲✗n"); }
+    fetch(REST_URL, {method:"POST", body:msg+"."+mac}).catch(()=>{});
+  }catch(e){}
 }
 function startTimer(sec){
   unlockBeep();
@@ -2925,12 +2925,12 @@ function stopTimer(finished){
 }
 $("#tGo").onclick=()=>{ if(T.iv){ stopTimer(false); restNote(0); } else { const sel=S.sel[S.active]||[1,1]; startTimer(PR(S.active).rest(sel[0])); } };
 paintSnd();
-$("#tPlus").onclick=()=>{ if(T.iv){ T.end+=30000; T.total=Math.max(T.total,(T.end-Date.now())/1000); tick(); restNote((T.end-Date.now())/1000); } else startTimer(30); };
+$("#tPlus").onclick=()=>{ if(T.iv){ T.end+=30000; T.total=Math.max(T.total,(T.end-Date.now())/1000); tick(); restNote((T.end-Date.now())/1000, T.total); } else startTimer(30); };
 $("#tMsg").textContent=I.tIdle; $("#tGo").textContent=I.start;
 
 /* ================= Самооновлення ================= */
 // Telegram тримає сторінку в кеші; якщо на GitHub є новіша версія — перезавантажуємось на неї один раз
-const APP_VER = "1.1.9"; try{ document.getElementById("appver").textContent="v"+APP_VER; }catch(e){}
+const APP_VER = "1.2.0"; try{ document.getElementById("appver").textContent="v"+APP_VER; }catch(e){}
 try{ document.getElementById("byl").onclick=ev=>{ if(tg && tg.openTelegramLink){ ev.preventDefault(); tg.openTelegramLink("https://t.me/n_lysiuk"); } }; }catch(e){}
 (async function selfUpdate(){
   try{
