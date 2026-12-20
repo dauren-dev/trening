@@ -106,6 +106,12 @@ header{background:var(--blue);color:#fff;padding:calc(12px + var(--top-safe)) 16
 #sheet .howsec.tip{background:#fff7e0;border-radius:12px;padding:10px 12px}
 #sheet .exsub{font-size:14px;color:var(--muted);margin:4px 0 10px}
 .exfind,.exownin,.exnums input{width:100%;font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--chip);color:var(--ink)}
+.ordlist{margin:6px 0 4px}
+.ordrow{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.ordrow .ordn{width:22px;color:var(--muted);font-weight:700;font-size:13px;text-align:right;flex:none}
+.ordrow .ordt{flex:1;min-width:0;font-size:15px;line-height:1.3}
+.ordrow button{flex:none;width:38px;height:34px;border-radius:10px;background:#eef2fb;color:var(--blue);font-size:13px}
+.ordrow button:disabled{opacity:.3}
 .exlist{overflow-y:auto;flex:1;min-height:120px;margin:10px 0;border-radius:12px;border:1.5px solid var(--line)}
 .exitem{display:block;width:100%;text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);font-size:15.5px}
 .exitem:active{background:var(--blue-soft)}
@@ -1670,6 +1676,40 @@ function openSwap(i){
     n=>{ X.swap=X.swap||{}; if(n===orig) delete X.swap[orig]; else X.swap[orig]=n; save(id); render(); });
   const r=el.querySelector(".exrestore"); if(r) r.onclick=()=>{ delete X.swap[orig]; save(id); closeSheet(); render(); };
 }
+// свій порядок вправ у дні: зберігаємо назви (а не номери), тож діє в усіх тижнях і не ламає записані ваги
+const ORD = L10({
+ uk:{btn:"↕ Порядок вправ", h:"Порядок вправ", p:"Порядок діє в цей день у всіх тижнях із такими самими вправами.", reset:"↩ Як у програмі", ok:"Готово"},
+ pl:{btn:"↕ Kolejność ćwiczeń", h:"Kolejność ćwiczeń", p:"Kolejność obowiązuje w tym dniu we wszystkich tygodniach z tymi samymi ćwiczeniami.", reset:"↩ Jak w programie", ok:"Gotowe"},
+ en:{btn:"↕ Exercise order", h:"Exercise order", p:"The order applies to this day in every week with the same exercises.", reset:"↩ As in the program", ok:"Done"},
+ de:{btn:"↕ Reihenfolge", h:"Reihenfolge der Übungen", p:"Die Reihenfolge gilt für diesen Tag in allen Wochen mit denselben Übungen.", reset:"↩ Wie im Programm", ok:"Fertig"},
+ fr:{btn:"↕ Ordre des exercices", h:"Ordre des exercices", p:"L’ordre s’applique à ce jour pour toutes les semaines avec les mêmes exercices.", reset:"↩ Comme dans le programme", ok:"Terminé"},
+ es:{btn:"↕ Orden de ejercicios", h:"Orden de ejercicios", p:"El orden se aplica a este día en todas las semanas con los mismos ejercicios.", reset:"↩ Como en el programa", ok:"Listo"},
+ it:{btn:"↕ Ordine degli esercizi", h:"Ordine degli esercizi", p:"L’ordine vale per questo giorno in tutte le settimane con gli stessi esercizi.", reset:"↩ Come nel programma", ok:"Fatto"},
+ pt:{btn:"↕ Ordem dos exercícios", h:"Ordem dos exercícios", p:"A ordem aplica-se a este dia em todas as semanas com os mesmos exercícios.", reset:"↩ Como no programa", ok:"Concluído"}});
+function ordKeys(list){ const seen={}; return list.map(e=>{ const b=e.extra?"+"+e.name:e.lad?"@"+e.lad:(e.orig||e.name); seen[b]=(seen[b]||0)+1; return b+"#"+seen[b]; }); }
+// у різних тижнях одного дня вправи можуть бути різні (силовий / об'ємний) — порядок пам'ятаємо для кожного набору окремо
+const ordSlot = (d,list) => d+"|"+ordKeys(list).filter((k,i)=>!list[i].extra).sort().join(",");
+function dayOrder(id,d,list){
+  const idx=list.map((_,i)=>i), ord=(D(id).ord||{})[ordSlot(d,list)]; if(!ord||!ord.length) return idx;
+  const k=ordKeys(list), pos=n=>{ const j=ord.indexOf(n); return j<0?1e6:j; };
+  return idx.sort((a,b)=>pos(k[a])-pos(k[b]) || a-b);
+}
+function openOrder(){
+  const id=S.active, [wk,d]=S.sel[id], list=wo(id,wk,d), keys=ordKeys(list);
+  let cur=dayOrder(id,d,list);
+  const el=sheet(`<h3>${ORD.h}</h3><p class="exsub">${ORD.p}</p><div class="exlist ordlist"></div>
+    <button class="exrestore ordreset">${ORD.reset}</button><button class="ok ordok">${ORD.ok}</button>`);
+  const box=el.querySelector(".ordlist");
+  const draw=()=>{ box.innerHTML=cur.map((i,n)=>`<div class="ordrow"><span class="ordn">${n+1}</span><span class="ordt">${esc(exName(list[i].name))}</span>
+      <button data-mv="${n}" data-dir="-1" ${n===0?"disabled":""} aria-label="↑">▲</button><button data-mv="${n}" data-dir="1" ${n===cur.length-1?"disabled":""} aria-label="↓">▼</button></div>`).join(""); };
+  draw();
+  box.onclick=ev=>{ const b=ev.target.closest("[data-mv]"); if(!b||b.disabled) return; const n=+b.dataset.mv, m=n+(+b.dataset.dir);
+    [cur[n],cur[m]]=[cur[m],cur[n]]; haptic("light"); draw(); const r=box.children[m]; r&&r.scrollIntoView({block:"nearest"}); };
+  el.querySelector(".ordreset").onclick=()=>{ cur=list.map((_,i)=>i); haptic("light"); draw(); };
+  el.querySelector(".ordok").onclick=()=>{ const X=D(id); X.ord=X.ord||{};
+    const sl=ordSlot(d,list); if(cur.every((v,n)=>v===n)) delete X.ord[sl]; else X.ord[sl]=cur.map(i=>keys[i]);
+    save(id); render(); haptic("ok"); };
+}
 function openAdd(){
   const id=S.active, [,d]=S.sel[id];
   const el=exPicker(PX.addH, PX.addP,
@@ -2439,7 +2479,7 @@ function trainHTML(){
   h += `<p class="lead">${PH.lead}</p>`;
   h += limNotes(id);
   const list = wo(id,wk,d), off = offsets(list), s = setStr(id,wk,d);
-  list.forEach((e,i)=>{
+  dayOrder(id,d,list).forEach(i=>{ const e=list[i];
     const key = wk+"-"+d+"-"+i, own = D(id).w[key];
     const auto = e.kg==null ? autoW(id,wk,d,i) : {kg:null};
     const base = e.kg ?? auto.kg;
@@ -2452,7 +2492,7 @@ function trainHTML(){
       <div class="top"><div><p class="title">${esc(exName(e.name))}</p>
       <div class="scheme">${e.sets} ${plural(e.sets,I.sets)} × ${e.reps} ${e.unit?PG[e.unit==="s"?"sec":"min"]:plural(e.reps,I.reps)}</div>
       ${e.orig?`<div class="was">${PX.was}: ${esc(exName(e.orig))}</div>`:""}
-      <div class="exa">${HOWI[e.name]!=null?`<button class="exi" data-how="${i}" aria-label="${HOWL.i}"><b>i</b></button>`:""}${e.extra?`<button data-rm="${e.xi}">${PX.rm}</button>`:`<button class="exsw" data-swap="${i}" aria-label="${esc(PX.swap.replace(/^\S+\s*/,""))}">⇄</button>`}<button class="exfb" data-fb="${i}" aria-label="${FBL.b}">💬</button></div>
+      <div class="exa">${HOWI[e.name]!=null?`<button class="exi" data-how="${i}" aria-label="${HOWL.i}"><b>i</b></button>`:""}${e.extra?`<button class="exsw" data-rm="${e.xi}" aria-label="${esc(PX.rm.replace(/^\S+\s*/,""))}">✕</button>`:`<button class="exsw" data-swap="${i}" aria-label="${esc(PX.swap.replace(/^\S+\s*/,""))}">⇄</button>`}<button class="exfb" data-fb="${i}" aria-label="${FBL.b}">💬</button></div>
       </div>`;
     if(e.unit || e.lad){ /* час або сходинка калістеніки — без ваги */ }
     else if(base!=null){
@@ -2478,6 +2518,7 @@ function trainHTML(){
   });
   const [x,y]=dayDone(id,wk,d);
   h += `<button class="addex" data-add="1">${PX.add}</button>`;
+  if(list.length>1) h += `<button class="addex" data-ord="1">${ORD.btn}</button>`;
   h += `<button class="donebtn ${x===y?"is":""}" data-alldone="1">${x===y?I.doneIs:I.doneBtn}</button>`;
   return h;
 }
@@ -2716,6 +2757,7 @@ document.addEventListener("click", ev=>{
   if(t.dataset.how!=null){ haptic("light"); openHow(+t.dataset.how); return; }
   if(t.dataset.swap!=null){ openSwap(+t.dataset.swap); return; }
   if(t.dataset.add){ openAdd(); return; }
+  if(t.dataset.ord){ openOrder(); return; }
   if(t.dataset.rm!=null){ removeExtra(+t.dataset.rm); return; }
   if(t.dataset.wk){ const sel=S.sel[id]; S.sel[id]=[+t.dataset.wk, sel?sel[1]:1]; render(); return; }
   if(t.dataset.day){ S.sel[id]=[S.sel[id][0], +t.dataset.day]; render(); return; }
@@ -2864,7 +2906,7 @@ $("#tMsg").textContent=I.tIdle; $("#tGo").textContent=I.start;
 
 /* ================= Самооновлення ================= */
 // Telegram тримає сторінку в кеші; якщо на GitHub є новіша версія — перезавантажуємось на неї один раз
-const APP_VER = "1.1.4"; try{ document.getElementById("appver").textContent="v"+APP_VER; }catch(e){}
+const APP_VER = "1.1.5"; try{ document.getElementById("appver").textContent="v"+APP_VER; }catch(e){}
 try{ document.getElementById("byl").onclick=ev=>{ if(tg && tg.openTelegramLink){ ev.preventDefault(); tg.openTelegramLink("https://t.me/n_lysiuk"); } }; }catch(e){}
 (async function selfUpdate(){
   try{
